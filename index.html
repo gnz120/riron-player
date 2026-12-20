@@ -1,0 +1,3001 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="理論暗記プレイヤー" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>税理士試験 理論暗記 車内リスニング＆読み仮名辞書</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b1120;
+      color: #f1f5f9;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      backdrop-filter: blur(12px);
+    }
+    .chunk-active {
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.22), rgba(56, 189, 248, 0.08));
+      border-left: 4px solid #38bdf8;
+    }
+    .ruby-hit {
+      background: rgba(245, 158, 11, 0.2);
+      border-bottom: 1px dashed #fbbf24;
+      color: #fde68a;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+    .pulse-ring {
+      animation: pulseRing 1.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+      70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(71, 85, 105, 0.8);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+          <i data-lucide="car-front" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-white tracking-tight leading-tight">
+            税理士試験 理論暗記 車内リスニング＆読み仮名辞書
+          </h1>
+          <p id="header-subtitle" class="text-[11px] text-slate-400">
+            管理シート連携対応・国税徴収法 / 法人税法（大原2027対策）
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-header-sync" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 transition" title="Googleスプレッドシートと同期">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-emerald-400" id="icon-header-sync"></i>
+          <span id="label-header-sync">シート未連携</span>
+        </button>
+        <button id="btn-bt-status" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 transition">
+          <i data-lucide="bluetooth" class="w-3.5 h-3.5 text-slate-400" id="icon-bt-header"></i>
+          <span id="label-bt-header">BT未接続</span>
+        </button>
+        <button id="btn-voice-cmd-header" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 transition">
+          <i data-lucide="mic" class="w-3.5 h-3.5 text-slate-400" id="icon-voice-header"></i>
+          <span id="label-voice-header">音声操作OFF</span>
+        </button>
+        <button id="btn-drive-mode" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-md shadow-amber-500/20">
+          <i data-lucide="gauge" class="w-3.5 h-3.5"></i>
+          <span>ドライブモード</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 border-t border-slate-800/70">
+      <nav class="flex gap-1 overflow-x-auto py-1.5" role="tablist">
+        <button type="button" data-tab="player" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition bg-sky-500/15 text-sky-300 border border-sky-500/30">
+          <i data-lucide="headphones" class="w-4 h-4"></i>
+          車内プレイヤー
+        </button>
+        <button type="button" data-tab="dictionary" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent">
+          <i data-lucide="book-a" class="w-4 h-4"></i>
+          読み仮名辞書・個別指定
+          <span id="badge-dict-count" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-800 text-slate-300">0</span>
+        </button>
+        <button type="button" data-tab="library" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent">
+          <i data-lucide="list-checks" class="w-4 h-4"></i>
+          単元・キュー管理
+        </button>
+        <button type="button" data-tab="settings" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          車載連携・音声設定
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-5 pb-20">
+    <!-- ==================== TAB 1: CAR PLAYER ==================== -->
+    <section id="view-player" class="tab-view space-y-5">
+      <!-- Mode Selector & Queue Summary Bar -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-8 glass-card rounded-2xl p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-400">再生モード</span>
+              <span id="active-mode-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30">連続自動読み上げ</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <span>1日上限:</span>
+              <select id="select-daily-limit" class="bg-slate-900 border border-slate-700 rounded-md px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-sky-500">
+                <option value="3">最大3題/日</option>
+                <option value="5" selected>最大5題/日</option>
+                <option value="10">全収録(10題)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 3 Playback Mode Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button type="button" data-mode="continuous" class="mode-btn p-3 rounded-xl border text-left transition bg-sky-500/15 border-sky-500/50 text-white">
+              <div class="flex items-center gap-2 font-bold text-xs sm:text-sm">
+                <i data-lucide="play-circle" class="w-4 h-4 text-sky-400"></i>
+                連続自動読み上げ
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">要復習・繰越キューを順に自動再生</p>
+            </button>
+            <button type="button" data-mode="shadowing" class="mode-btn p-3 rounded-xl border text-left transition bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-600">
+              <div class="flex items-center gap-2 font-bold text-xs sm:text-sm">
+                <i data-lucide="mic-vocal" class="w-4 h-4 text-emerald-400"></i>
+                シャドーイング録音・判定
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">お手本→録音→キーワード自動採点</p>
+            </button>
+            <button type="button" data-mode="repeat" class="mode-btn p-3 rounded-xl border text-left transition bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-600">
+              <div class="flex items-center gap-2 font-bold text-xs sm:text-sm">
+                <i data-lucide="repeat" class="w-4 h-4 text-violet-400"></i>
+                ジャンル・単元別リピート
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">科目・単元を絞って1題/範囲ループ</p>
+            </button>
+          </div>
+
+          <!-- Repeat Filter Bar (Visible in Repeat Mode) -->
+          <div id="repeat-controls-bar" class="hidden p-3 rounded-xl bg-violet-950/30 border border-violet-500/30 flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-1.5 text-xs font-semibold text-violet-300">
+              <i data-lucide="filter" class="w-3.5 h-3.5"></i>
+              リピート対象:
+            </div>
+            <select id="repeat-subject" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+              <option value="ALL">全科目</option>
+              <option value="国税徴収法">国税徴収法</option>
+              <option value="法人税法">法人税法</option>
+            </select>
+            <select id="repeat-unit" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+              <option value="ALL">全単元</option>
+            </select>
+            <select id="repeat-loop-type" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+              <option value="unit-loop">単元・絞込内ループ</option>
+              <option value="single-loop">現在の1題のみリピート</option>
+            </select>
+          </div>
+
+          <!-- Active Track Card -->
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span id="player-subject-badge" class="px-2 py-0.5 rounded text-[11px] font-bold bg-sky-500/20 text-sky-300">国税徴収法</span>
+                  <span id="player-code-badge" class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-slate-800 text-amber-300">問題 1-1</span>
+                  <span id="player-status-badge" class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/20 text-rose-300">要復習</span>
+                </div>
+                <h2 id="player-title" class="text-lg sm:text-xl font-extrabold text-white mt-1.5">国税相互間における優先関係</h2>
+                <p id="player-meta" class="text-xs text-slate-400 mt-0.5">単元: 1 国税と他の債権との調整 / 暗記1回 / 次回予定: 2026/12/19</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-toggle-ruby-view" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition flex items-center gap-1.5">
+                  <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                  <span id="label-ruby-view">読み変換表示: ON</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Mobile WebView / Unsupported TTS Banner -->
+            <div id="tts-fallback-banner" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/35 p-3 space-y-2">
+              <div class="flex items-start gap-2">
+                <i data-lucide="smartphone" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                <div class="text-xs text-amber-100 leading-relaxed">
+                  <span class="font-bold text-amber-300">アプリ内ブラウザのため音声合成（Web Speech API）が制限されています。</span>
+                  現在は<strong class="text-white">字幕自動進行＋ガイド音モード</strong>で動作します。スマホで音声読み上げを使うには、HTMLを保存して <strong class="text-white">Chrome / Safari</strong> で直接開いてください。
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 pl-6">
+                <button id="btn-download-self-html" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  Chrome / Safari用にHTML保存
+                </button>
+                <button id="btn-copy-spoken-text" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs flex items-center gap-1.5 transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  変換済み読みテキストをコピー
+                </button>
+              </div>
+            </div>
+
+            <!-- Fallback Teleprompter Progress Bar -->
+            <div id="fallback-progress-wrap" class="hidden rounded-lg bg-slate-950/80 border border-sky-500/30 px-3 py-2 space-y-1">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-sky-300 font-semibold flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                  字幕自動進行中（音声合成非対応環境フォールバック）
+                </span>
+                <span id="fallback-progress-time" class="font-mono text-slate-300">0.0s</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                <div id="fallback-progress-bar" class="h-full bg-sky-400 transition-all duration-150" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Transport Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-800/80">
+              <div class="flex items-center gap-2">
+                <button id="btn-prev-track" type="button" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition" title="前の理論">
+                  <i data-lucide="skip-back" class="w-5 h-5"></i>
+                </button>
+                <button id="btn-prev-chunk" type="button" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition" title="前の条文チャンク">
+                  <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                </button>
+                <button id="btn-play-pause" type="button" class="h-11 px-5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm flex items-center gap-2 transition shadow-lg shadow-sky-500/25">
+                  <i data-lucide="play" class="w-5 h-5" id="icon-play-pause"></i>
+                  <span id="label-play-pause">読み上げ開始</span>
+                </button>
+                <button id="btn-stop" type="button" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 text-slate-300 flex items-center justify-center transition" title="停止">
+                  <i data-lucide="square" class="w-4 h-4"></i>
+                </button>
+                <button id="btn-next-chunk" type="button" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition" title="次の条文チャンク">
+                  <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                </button>
+                <button id="btn-next-track" type="button" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition" title="次の理論">
+                  <i data-lucide="skip-forward" class="w-5 h-5"></i>
+                </button>
+              </div>
+
+              <!-- Quick Speed Slider -->
+              <div class="flex items-center gap-2 bg-slate-950/70 px-3 py-1.5 rounded-xl border border-slate-800">
+                <span class="text-[11px] text-slate-400">速度</span>
+                <input id="quick-rate" type="range" min="0.7" max="2.0" step="0.1" value="1.1" class="w-24 accent-sky-400 cursor-pointer" />
+                <span id="quick-rate-val" class="text-xs font-mono font-bold text-sky-300 w-9 text-right">1.1x</span>
+              </div>
+            </div>
+
+            <!-- Shadowing Recording & Auto-Judging Panel -->
+            <div id="shadowing-panel" class="hidden rounded-xl bg-emerald-950/30 border border-emerald-500/35 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span id="shadow-state-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                  <h3 class="text-sm font-bold text-emerald-300">シャドーイング録音・自動判定</h3>
+                </div>
+                <span id="shadow-status-text" class="text-xs text-slate-300">チャンクを選んで「お手本→録音」を開始</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-shadow-cycle" type="button" class="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition">
+                  <i data-lucide="volume-2" class="w-4 h-4"></i>
+                  お手本再生 → 自動録音開始
+                </button>
+                <button id="btn-shadow-rec-only" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs flex items-center gap-1.5 border border-slate-700 transition">
+                  <i data-lucide="mic" class="w-3.5 h-3.5 text-rose-400"></i>
+                  <span id="label-shadow-rec">録音開始</span>
+                </button>
+                <button id="btn-shadow-play-rec" type="button" disabled class="px-3 py-2 rounded-lg bg-slate-800/60 text-slate-500 font-semibold text-xs flex items-center gap-1.5 border border-slate-800 transition disabled:cursor-not-allowed">
+                  <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                  自分の録音を再生
+                </button>
+                <button id="btn-shadow-demo" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold text-xs flex items-center gap-1.5 border border-slate-700 transition ml-auto">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  テスト発話で判定確認
+                </button>
+              </div>
+
+              <!-- Manual / Recognized Transcript Box -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="space-y-1">
+                  <label for="shadow-transcript" class="text-[11px] font-semibold text-slate-400">認識テキスト（マイク非対応時は直接入力して判定可能）</label>
+                  <textarea id="shadow-transcript" rows="3" placeholder="ここに音声認識結果が入ります。手動入力して「判定実行」を押すこともできます。" class="w-full rounded-lg bg-slate-950/90 border border-slate-700 p-2.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"></textarea>
+                  <button id="btn-shadow-evaluate" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-200 border border-emerald-500/40 text-xs font-semibold transition">
+                    この発話テキストで自動判定
+                  </button>
+                </div>
+
+                <!-- Score Output -->
+                <div id="shadow-result-box" class="rounded-lg bg-slate-950/80 border border-slate-800 p-3 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-400">自動判定スコア</span>
+                    <span id="shadow-rank-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-800 text-slate-400">未判定</span>
+                  </div>
+                  <div class="my-2 flex items-baseline gap-4">
+                    <div>
+                      <div class="text-[10px] text-slate-500">総合一致率</div>
+                      <div id="shadow-score-total" class="text-2xl font-extrabold text-white">--%</div>
+                    </div>
+                    <div>
+                      <div class="text-[10px] text-slate-500">重要語句カバー</div>
+                      <div id="shadow-score-kw" class="text-lg font-bold text-emerald-400">--%</div>
+                    </div>
+                  </div>
+                  <div id="shadow-kw-feedback" class="text-[11px] text-slate-400 leading-relaxed">
+                    お手本に続いて発声すると、税法重要キーワードの抜け漏れを自動チェックします。
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chunks List -->
+            <div class="space-y-2 max-h-[420px] overflow-y-auto custom-scroll pr-1" id="chunks-container"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Today's Queue (Max 5/day) + Quick Stats -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                  <i data-lucide="list-music" class="w-4 h-4 text-sky-400"></i>
+                  本日の再生キュー
+                </h3>
+                <p class="text-[11px] text-slate-400">要復習・繰越履歴優先（最大<span id="queue-limit-label">5</span>題/日）</p>
+              </div>
+              <span id="queue-count-badge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300">5題</span>
+            </div>
+            <div id="queue-list" class="space-y-2 max-h-[380px] overflow-y-auto custom-scroll pr-1"></div>
+          </div>
+
+          <!-- Live Dictionary Applied Summary -->
+          <div class="glass-card rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                現在チャンクの誤読防止適用
+              </h3>
+              <button type="button" id="btn-jump-dict" class="text-[11px] text-sky-400 hover:underline">辞書を編集 →</button>
+            </div>
+            <div id="active-chunk-hits" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+            <div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[11px] text-slate-300 leading-relaxed">
+              <div class="text-[10px] text-slate-500 mb-1">音声合成エンジン送信テキスト（変換後）:</div>
+              <div id="active-chunk-spoken" class="font-mono text-amber-200/90 break-words"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DICTIONARY & OVERRIDE ==================== -->
+    <section id="view-dictionary" class="tab-view hidden space-y-5">
+      <!-- Live Conversion Tester -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <i data-lucide="flask-conical" class="w-4 h-4 text-amber-400"></i>
+            誤読防止・読み変換 リアルタイムプレビュー＆試聴
+          </h2>
+          <div class="flex items-center gap-2">
+            <button id="btn-test-sample" type="button" class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+              税法例文を挿入
+            </button>
+            <button id="btn-test-speak" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center gap-1.5 transition">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+              変換後をテスト発声
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label for="dict-test-input" class="text-[11px] text-slate-400 block mb-1">原文テキスト（漢字・条文番号・略称・問題番号）</label>
+            <textarea id="dict-test-input" rows="3" class="w-full rounded-xl bg-slate-950 border border-slate-700 p-3 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-500">問題1-1（徴12①）納付委託、交付要求、参加差押え、各事業年度の所得の金額の計算方法（法22②・基通2-2-12）、みなし決済 ★★</textarea>
+          </div>
+          <div>
+            <label class="text-[11px] text-amber-300 block mb-1">辞書・個別オーバーライド適用後の読み上げテキスト</label>
+            <div id="dict-test-output" class="w-full min-h-[82px] rounded-xl bg-slate-950/90 border border-amber-500/30 p-3 text-xs sm:text-sm font-mono text-amber-200 leading-relaxed break-words"></div>
+            <div id="dict-test-applied-rules" class="mt-1.5 flex flex-wrap gap-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add / Edit Entry Form + Import/Export -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-4 glass-card rounded-2xl p-4 space-y-3 h-fit">
+          <div class="flex items-center justify-between">
+            <h3 id="dict-form-title" class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-sky-400"></i>
+              新規読み仮名・オーバーライド登録
+            </h3>
+            <button id="btn-dict-cancel-edit" type="button" class="hidden text-xs text-slate-400 hover:text-white">キャンセル</button>
+          </div>
+
+          <form id="dict-form" class="space-y-3">
+            <input type="hidden" id="dict-edit-id" value="" />
+            <div>
+              <label for="dict-pattern" class="text-xs text-slate-300 block mb-1">対象表記（単語・条文番号・数字・正規表現）<span class="text-rose-400">*</span></label>
+              <input id="dict-pattern" type="text" required placeholder="例: 納付委託 / 1-1 / 徴12①" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500" />
+            </div>
+            <div>
+              <label for="dict-reading" class="text-xs text-slate-300 block mb-1">読み仮名指定（ひらがな・カタカナ）<span class="text-rose-400">*</span></label>
+              <input id="dict-reading" type="text" required placeholder="例: のうふいたく / いちのいち" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="dict-category" class="text-xs text-slate-300 block mb-1">カテゴリ</label>
+                <select id="dict-category" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-slate-200">
+                  <option value="専門用語">専門用語</option>
+                  <option value="条文・略称">条文・略称</option>
+                  <option value="数字・問題番号">数字・問題番号</option>
+                  <option value="個別オーバーライド">個別オーバーライド</option>
+                </select>
+              </div>
+              <div>
+                <label for="dict-match-type" class="text-xs text-slate-300 block mb-1">一致方式</label>
+                <select id="dict-match-type" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-slate-200">
+                  <option value="contains">部分一致</option>
+                  <option value="exact">完全一致(境界)</option>
+                  <option value="regex">正規表現</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="dict-scope" class="text-xs text-slate-300 block mb-1">適用範囲（個別指定）</label>
+                <select id="dict-scope" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-slate-200">
+                  <option value="ALL">全理論に適用</option>
+                </select>
+              </div>
+              <div>
+                <label for="dict-priority" class="text-xs text-slate-300 block mb-1">優先度（大＝先）</label>
+                <input id="dict-priority" type="number" min="1" max="999" value="100" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white" />
+              </div>
+            </div>
+            <button type="submit" id="btn-dict-submit" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
+              辞書に登録する
+            </button>
+          </form>
+
+          <!-- Import / Export Controls -->
+          <div class="pt-3 border-t border-slate-800 space-y-2">
+            <div class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+              <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-sky-400"></i>
+              辞書のインポート / エクスポート
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-export-json" type="button" class="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-sky-400"></i>
+                JSON出力
+              </button>
+              <button id="btn-export-csv" type="button" class="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-400"></i>
+                CSV出力
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 flex items-center justify-center gap-1.5 cursor-pointer transition">
+                <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-400"></i>
+                ファイル読込
+                <input id="input-import-dict" type="file" accept=".json,.csv,.txt" class="hidden" />
+              </label>
+              <button id="btn-dict-reset" type="button" class="px-2.5 py-2 rounded-lg bg-slate-900 hover:bg-rose-950/50 text-xs text-rose-300 border border-slate-800 hover:border-rose-500/40 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                初期辞書復元
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dictionary Table -->
+        <div class="lg:col-span-8 glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-2.5"></i>
+                <input id="dict-search" type="text" placeholder="表記・読み仮名で検索..." class="w-full rounded-lg bg-slate-950 border border-slate-700 pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500" />
+              </div>
+              <select id="dict-filter-cat" class="rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-slate-200">
+                <option value="ALL">全カテゴリ</option>
+                <option value="専門用語">専門用語</option>
+                <option value="条文・略称">条文・略称</option>
+                <option value="数字・問題番号">数字・問題番号</option>
+                <option value="個別オーバーライド">個別オーバーライド</option>
+              </select>
+            </div>
+            <span id="dict-filtered-count" class="text-xs text-slate-400"></span>
+          </div>
+
+          <div class="overflow-x-auto max-h-[540px] overflow-y-auto custom-scroll rounded-xl border border-slate-800">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-900/95 sticky top-0 text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th class="py-2.5 px-3 w-12">有効</th>
+                  <th class="py-2.5 px-3">対象表記</th>
+                  <th class="py-2.5 px-3">読み指定</th>
+                  <th class="py-2.5 px-3 hidden sm:table-cell">カテゴリ / 方式</th>
+                  <th class="py-2.5 px-3 text-right">操作</th>
+                </tr>
+              </thead>
+              <tbody id="dict-table-body" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: LIBRARY & QUEUE ==================== -->
+    <section id="view-library" class="tab-view hidden space-y-5">
+      <!-- Progress KPI Summary (Grounded from 税理士試験_理論暗記管理シート) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-[11px] text-slate-400">管理シート総理論数</div>
+          <div class="text-2xl font-extrabold text-white mt-1">140<span class="text-xs font-normal text-slate-400 ml-1">題</span></div>
+          <div class="text-[11px] text-sky-400 mt-1">国徴46題 / 法人94題</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-[11px] text-slate-400">着手済（定着含）</div>
+          <div class="text-2xl font-extrabold text-emerald-400 mt-1">13<span class="text-xs font-normal text-slate-400 ml-1">題 (9.3%)</span></div>
+          <div class="text-[11px] text-slate-400 mt-1">国徴17.4% / 法人5.3%</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-[11px] text-slate-400">要復習（本日以前）</div>
+          <div class="text-2xl font-extrabold text-rose-400 mt-1">1<span class="text-xs font-normal text-slate-400 ml-1">題</span></div>
+          <div class="text-[11px] text-rose-300 mt-1">国徴1-1（12/19期限）</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-[11px] text-slate-400">累計できなかった回数</div>
+          <div class="text-2xl font-extrabold text-amber-400 mt-1">4<span class="text-xs font-normal text-slate-400 ml-1">回</span></div>
+          <div class="text-[11px] text-amber-300 mt-1">繰越履歴4題を優先キュー化</div>
+        </div>
+      </div>
+
+      <!-- Library Filters & Add Custom Theory -->
+      <div class="glass-card rounded-2xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="lib-filter-subject" class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-200">
+              <option value="ALL">全科目</option>
+              <option value="国税徴収法">国税徴収法</option>
+              <option value="法人税法">法人税法</option>
+            </select>
+            <select id="lib-filter-status" class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-200">
+              <option value="ALL">全ステータス</option>
+              <option value="要復習">要復習</option>
+              <option value="繰越履歴あり">繰越履歴あり（直近復習）</option>
+              <option value="復習待ち">復習待ち</option>
+              <option value="定着済">定着済</option>
+              <option value="未着手">未着手（例示論点）</option>
+            </select>
+            <button id="btn-auto-select-5" type="button" class="px-3 py-2 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-bold transition">
+              要復習・繰越優先で最大5題を自動セット
+            </button>
+          </div>
+          <button id="btn-open-add-theory" type="button" class="px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            理論テキストを追加
+          </button>
+        </div>
+
+        <div id="library-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: CAR & SPEECH SETTINGS ==================== -->
+    <section id="view-settings" class="tab-view hidden space-y-5">
+      <!-- Google Sheets (GAS API) Live Sync Panel -->
+      <div class="glass-card rounded-2xl p-5 space-y-4 border border-emerald-500/30">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="sheet" class="w-4 h-4 text-emerald-400"></i>
+              Googleスプレッドシート（GAS API）リアルタイム連携
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              「税理士試験_理論暗記管理シート」の最新進捗・蓄積された過去理論本文・読み仮名辞書を自動同期します（URLはこの端末内にのみ保存）。
+            </p>
+          </div>
+          <span id="gas-sync-status" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+            未設定
+          </span>
+        </div>
+
+        <div class="space-y-2">
+          <label for="setting-gas-url" class="text-xs font-semibold text-slate-300 block">
+            GAS ウェブアプリURL（<code>https://script.google.com/macros/s/.../exec</code>）
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="setting-gas-url" type="url" placeholder="https://script.google.com/macros/s/xxxxxxxxxxxxxxxx/exec" class="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-500" />
+            <button id="btn-gas-save-sync" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition shrink-0">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              保存して最新を取得
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <input id="setting-gas-autosync" type="checkbox" checked class="w-4 h-4 accent-emerald-500 rounded" />
+            アプリ起動時に管理シートから自動同期する
+          </label>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-gas-push-dict" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+              現在の読み仮名辞書をシートへ保存
+            </button>
+            <button id="btn-copy-setup-link" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+              スマホ用ワンタップ設定URLをコピー
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Speech Synthesis Settings -->
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <i data-lucide="audio-waveform" class="w-4 h-4 text-sky-400"></i>
+            音声合成エンジン（TTS）設定
+          </h2>
+
+          <div class="space-y-3">
+            <div>
+              <label for="setting-voice" class="text-xs text-slate-300 block mb-1">日本語音声エンジン</label>
+              <select id="setting-voice" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-200"></select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-300">再生速度</span>
+                  <span id="setting-rate-val" class="font-mono text-sky-300">1.1x</span>
+                </div>
+                <input id="setting-rate" type="range" min="0.7" max="2.0" step="0.1" value="1.1" class="w-full accent-sky-400" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-300">声の高さ（ピッチ）</span>
+                  <span id="setting-pitch-val" class="font-mono text-sky-300">1.0</span>
+                </div>
+                <input id="setting-pitch" type="range" min="0.7" max="1.4" step="0.1" value="1.0" class="w-full accent-sky-400" />
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">条文チャンク間のポーズ秒数</span>
+                <span id="setting-pause-val" class="font-mono text-sky-300">1.5秒</span>
+              </div>
+              <input id="setting-pause" type="range" min="0.5" max="5.0" step="0.5" value="1.5" class="w-full accent-sky-400" />
+            </div>
+
+            <label class="flex items-center justify-between p-3 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer">
+              <div>
+                <div class="text-xs font-semibold text-white">条文番号・カッコ書きを読み上げる</div>
+                <div class="text-[11px] text-slate-400">例:（徴12①）や（法22②）を読み上げ対象に含める</div>
+              </div>
+              <input id="setting-read-citations" type="checkbox" checked class="w-4 h-4 accent-sky-500" />
+            </label>
+
+            <label class="flex items-center justify-between p-3 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer">
+              <div>
+                <div class="text-xs font-semibold text-white">問題番号・タイトルを冒頭で読み上げる</div>
+                <div class="text-[11px] text-slate-400">曲切替時に「国税徴収法 問題1-1…」をアナウンス</div>
+              </div>
+              <input id="setting-read-title" type="checkbox" checked class="w-4 h-4 accent-sky-500" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Bluetooth & Hands-free Car Integration -->
+        <div class="glass-card rounded-2xl p-5 space-y-4">
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <i data-lucide="bluetooth-connected" class="w-4 h-4 text-sky-400"></i>
+            車載Bluetooth連携・ハンズフリー音声操作
+          </h2>
+
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-300">オーディオ出力 / Bluetooth検知状態</span>
+              <span id="setting-bt-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400">未接続</span>
+            </div>
+            <p id="setting-bt-device-name" class="text-[11px] text-slate-400">標準オーディオ出力を使用中（MediaSession API ステアリング操作対応済）</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="btn-scan-audio" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 transition">
+                出力デバイスを再スキャン
+              </button>
+              <button id="btn-sim-bt" type="button" class="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-xs font-bold text-sky-300 border border-sky-500/40 transition">
+                車載Bluetooth接続をシミュレート
+              </button>
+            </div>
+          </div>
+
+          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer">
+            <div>
+              <div class="text-xs font-semibold text-white">Bluetooth接続検知時に自動で再生開始</div>
+              <div class="text-[11px] text-slate-400">エンジン始動・車載オーディオ接続時に要復習キューを自動開始</div>
+            </div>
+            <input id="setting-bt-autoplay" type="checkbox" checked class="w-4 h-4 accent-sky-500" />
+          </label>
+
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold text-white">ハンズフリー音声コマンド待受</div>
+                <div class="text-[11px] text-slate-400">「再生」「一時停止」「次へ」「前へ」「もう一回」「速度上げて」「シャドーイング」</div>
+              </div>
+              <button id="btn-toggle-voice-cmd" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+                OFF
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <span class="text-[10px] text-slate-500 w-full">音声コマンド動作テスト（タップで実行）:</span>
+              <button type="button" data-vcmd="再生" class="vcmd-test-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">「再生」</button>
+              <button type="button" data-vcmd="一時停止" class="vcmd-test-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">「一時停止」</button>
+              <button type="button" data-vcmd="次へ" class="vcmd-test-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">「次へ」</button>
+              <button type="button" data-vcmd="もう一回" class="vcmd-test-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">「もう一回」</button>
+              <button type="button" data-vcmd="速度上げて" class="vcmd-test-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">「速度上げて」</button>
+              <button type="button" data-vcmd="シャドーイング" class="vcmd-test-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">「シャドーイング」</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== DRIVE MODE OVERLAY ==================== -->
+  <div id="drive-mode-overlay" class="fixed inset-0 z-50 bg-slate-950 hidden flex-col justify-between p-4 sm:p-8">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold uppercase tracking-wider">DRIVE MODE</span>
+        <span id="drive-bt-label" class="text-xs sm:text-sm font-semibold text-sky-400">Bluetooth待機中</span>
+      </div>
+      <button id="btn-close-drive" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm flex items-center gap-2">
+        <i data-lucide="x" class="w-5 h-5"></i>
+        通常画面へ
+      </button>
+    </div>
+
+    <div class="my-auto max-w-3xl w-full mx-auto text-center space-y-5">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs sm:text-sm text-sky-300 font-bold">
+        <span id="drive-subject">国税徴収法</span>
+        <span>・</span>
+        <span id="drive-code">問題 1-1</span>
+      </div>
+      <h2 id="drive-title" class="text-2xl sm:text-4xl font-extrabold text-white leading-tight">国税相互間における優先関係</h2>
+      <div class="p-5 sm:p-7 rounded-2xl bg-slate-900/90 border-2 border-sky-500/40 text-left">
+        <div id="drive-chunk-heading" class="text-sm sm:text-base font-bold text-amber-300 mb-2">〔1〕 差押先着手による国税の優先</div>
+        <p id="drive-chunk-text" class="text-base sm:text-xl text-slate-100 leading-relaxed font-medium"></p>
+      </div>
+    </div>
+
+    <div class="max-w-3xl w-full mx-auto grid grid-cols-3 gap-3 sm:gap-5">
+      <button id="drive-btn-prev" type="button" class="h-20 sm:h-24 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-lg flex flex-col items-center justify-center gap-1 transition">
+        <i data-lucide="skip-back" class="w-7 h-7"></i>
+        <span class="text-xs sm:text-sm">前へ</span>
+      </button>
+      <button id="drive-btn-play" type="button" class="h-20 sm:h-24 rounded-2xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-slate-950 font-extrabold text-lg flex flex-col items-center justify-center gap-1 transition shadow-xl shadow-sky-500/30">
+        <i data-lucide="play" class="w-8 h-8" id="drive-icon-play"></i>
+        <span class="text-xs sm:text-sm" id="drive-label-play">再生</span>
+      </button>
+      <button id="drive-btn-next" type="button" class="h-20 sm:h-24 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-lg flex flex-col items-center justify-center gap-1 transition">
+        <i data-lucide="skip-forward" class="w-7 h-7"></i>
+        <span class="text-xs sm:text-sm">次へ</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== ADD THEORY MODAL ==================== -->
+  <div id="modal-add-theory" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-lg w-full p-5 space-y-4 border border-slate-700">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white">新規理論テキストを追加</h3>
+        <button id="btn-close-add-modal" type="button" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-add-theory" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="new-theory-subject" class="text-xs text-slate-300 block mb-1">科目</label>
+            <select id="new-theory-subject" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-white">
+              <option value="国税徴収法">国税徴収法</option>
+              <option value="法人税法">法人税法</option>
+            </select>
+          </div>
+          <div>
+            <label for="new-theory-code" class="text-xs text-slate-300 block mb-1">問題番号</label>
+            <input id="new-theory-code" type="text" required placeholder="例: 3-2" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="new-theory-unit" class="text-xs text-slate-300 block mb-1">単元</label>
+            <input id="new-theory-unit" type="text" required placeholder="例: 3 滞納処分" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label for="new-theory-status" class="text-xs text-slate-300 block mb-1">ステータス</label>
+            <select id="new-theory-status" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-white">
+              <option value="要復習">要復習</option>
+              <option value="復習待ち">復習待ち</option>
+              <option value="未着手">未着手</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="new-theory-title" class="text-xs text-slate-300 block mb-1">理論タイトル</label>
+          <input id="new-theory-title" type="text" required placeholder="例: 差押換え" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white" />
+        </div>
+        <div>
+          <label for="new-theory-body" class="text-xs text-slate-300 block mb-1">条文テキスト（空行でチャンク分割されます）</label>
+          <textarea id="new-theory-body" rows="5" required placeholder="〔1〕 要件&#10;滞納者の財産につき..." class="w-full rounded-lg bg-slate-950 border border-slate-700 p-2.5 text-xs text-white"></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+          ライブラリに追加してキューへ反映
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. GROUNDED THEORY DATASET (税理士試験_理論暗記管理シート + 大原2027理論テキスト)
+    // =========================================================================
+    const DEFAULT_THEORIES = [
+      {
+        id: 'kokuzei-1-1',
+        subject: '国税徴収法',
+        code: '1-1',
+        unit: '1 国税と他の債権との調整',
+        title: '国税相互間における優先関係',
+        status: '要復習',
+        priorityTag: '要復習（期限12/19）',
+        reviewCount: 1,
+        failCount: 0,
+        lastDate: '2026/12/05',
+        nextDate: '2026/12/19',
+        inDailyQueue: true,
+        chunks: [
+          {
+            heading: '〔1〕 差押先着手による国税の優先（徴12①）★',
+            text: '納税者の財産につき国税の滞納処分による差押えをした場合において、他の国税又は地方税の交付要求があったときは、その差押えに係る国税は、その換価代金につき、その交付要求に係る他の国税又は地方税に先だって徴収する。',
+            keywords: ['滞納処分', '差押え', '交付要求', '換価代金', '先だって徴収']
+          },
+          {
+            heading: '〔2〕 交付要求先着手による国税の優先（徴13）★',
+            text: '納税者の財産につき強制換価手続が行われた場合において、国税及び地方税の交付要求があったときは、その換価代金につき、先にされた交付要求に係る国税は、後にされた交付要求に係る国税又は地方税に先だって徴収する。',
+            keywords: ['強制換価手続', '交付要求', '換価代金', '先にされた交付要求', '先だって徴収']
+          },
+          {
+            heading: '〔3〕 担保を徴した国税の優先（徴14）★',
+            text: '国税につき徴した担保財産があるときは、〔1〕及び〔2〕にかかわらず、その国税は、その換価代金につき他の国税及び地方税に先だって徴収する。',
+            keywords: ['担保財産', '換価代金', '他の国税及び地方税', '先だって徴収']
+          },
+          {
+            heading: '〔4〕 強制換価の場合の消費税等の優先（徴11、通39）★',
+            text: '強制換価の場合の消費税等の徴収の特例等の規定により徴収する消費税等（消費税を除く。）は、差押先着手による国税の優先等、法定納期限等以前に設定された企業価値担保権の優先等及び先取特権等の優先の規定にかかわらず、その徴収の基因となった移出又は公売若しくは売却に係る物品の換価代金につき、他の国税、地方税その他の債権に先だって徴収する。',
+            keywords: ['消費税等', '差押先着手', '法定納期限等', '企業価値担保権', '先取特権', '移出', '公売']
+          },
+          {
+            heading: '〔5〕 譲渡担保財産から徴収する国税及び地方税の調整の特例（徴25②、徴令9①②）★',
+            text: '譲渡担保財産について、設定者の国税が担保権者の国税等と競合する場合において、その財産が担保権者の国税等につき差し押さえられているときは、差押先着手の適用については、その差押えがなかったものとみなし、設定者の国税につきその財産が差し押さえられたものとみなす。この場合においては、その担保権者の国税等につき交付要求があったものとみなす。',
+            keywords: ['譲渡担保財産', '設定者', '担保権者', '競合', '差押えがなかったものとみなし', '交付要求があったものとみなす']
+          }
+        ]
+      },
+      {
+        id: 'kokuzei-3-18',
+        subject: '国税徴収法',
+        code: '3-18',
+        unit: '3 滞納処分',
+        title: '滞納処分のための財産の調査',
+        status: '繰越履歴あり',
+        priorityTag: '繰越履歴(1回)・次回12/22',
+        reviewCount: 1,
+        failCount: 1,
+        lastDate: '2026/12/08',
+        nextDate: '2026/12/22',
+        inDailyQueue: true,
+        chunks: [
+          {
+            heading: '〔1〕 質問検査権（任意調査）（徴141）★★',
+            text: '徴収職員は、滞納処分のため滞納者の財産を調査する必要があるときは、その必要と認められる範囲内において、滞納者、滞納者の財産を占有する第三者、滞納者に対し債権若しくは債務がある者、又は滞納者が株主若しくは出資者である法人に質問し、その者の財産に関する帳簿書類その他の物件を検査し、又はその物件の提示若しくは提出を求めることができる。',
+            keywords: ['徴収職員', '滞納処分', '質問検査権', '帳簿書類', '提示若しくは提出']
+          },
+          {
+            heading: '〔2〕 提出物件の留置き（徴141の2）★★',
+            text: '徴収職員は、滞納処分に関する調査について必要があるときは、その調査において提出された物件を留め置くことができる。',
+            keywords: ['徴収職員', '提出された物件', '留め置く']
+          },
+          {
+            heading: '〔4〕 捜索の権限及び方法（強制調査）（徴142）★★',
+            text: '徴収職員は、滞納処分のため必要があるときは、滞納者の物又は住居その他の場所につき捜索することができる。また、滞納者の財産を所持する第三者がその引渡しをしないとき、又は滞納者の親族その他の特殊関係者が滞納者の財産を所持すると認めるに足りる相当の理由がある場合においてその引渡しをしないときに限り、第三者の物又は住居その他の場所につき捜索することができる。',
+            keywords: ['捜索', '強制調査', '特殊関係者', '相当の理由', '引渡しをしないとき']
+          },
+          {
+            heading: '〔5〕 捜索の時間制限（徴143）★',
+            text: '捜索は、日没後から日出前まではすることができない。ただし、日没前に着手した捜索は、日没後まで継続することができる。旅館、飲食店その他夜間でも公衆が出入することができる場所については、やむを得ない必要があると認めるに足りる相当の理由があるときは、日没後でも公開した時間内は捜索することができる。',
+            keywords: ['日没後', '日出前', '日没前に着手', '公衆が出入', '公開した時間内']
+          }
+        ]
+      },
+      {
+        id: 'houjin-4-1',
+        subject: '法人税法',
+        code: '4-1',
+        unit: '4 配当金',
+        title: '受取配当等の益金不算入額',
+        status: '繰越履歴あり',
+        priorityTag: '繰越履歴(1回)・次回12/22',
+        reviewCount: 1,
+        failCount: 1,
+        lastDate: '2026/12/08',
+        nextDate: '2026/12/22',
+        inDailyQueue: true,
+        chunks: [
+          {
+            heading: '〔1〕 益金不算入（法23①）★★',
+            text: '内国法人が配当等の額を受けるときは、その配当等の額のうち、完全子法人株式等に係る配当等の額、関連法人株式等に係る配当等の額からその配当等の額に係る利子等の額を控除した金額、その他株式等に係る配当等の額の50％相当額、及び非支配目的株式等に係る配当等の額の20％相当額は、各事業年度の益金の額に算入しない。',
+            keywords: ['完全子法人株式等', '関連法人株式等', '利子等の額を控除', '50％相当額', '非支配目的株式等', '20％相当額', '益金の額に算入しない']
+          },
+          {
+            heading: '〔3〕 完全子法人株式等（法23⑤、令22の2）★★',
+            text: '他の内国法人の配当等の額の計算期間の初日から末日まで継続して内国法人とその配当等をするその他の内国法人との間に完全支配関係がある場合のその他の内国法人の株式等をいう。',
+            keywords: ['計算期間の初日から末日まで', '継続して', '完全支配関係']
+          },
+          {
+            heading: '〔4〕 関連法人株式等（法23④、令22）★★',
+            text: '内国法人が他の内国法人の発行済株式等の1/3超を有すること、かつ、その状態が最後の配当等の額の基準日等の翌日からその受ける配当等の額に係る基準日等まで継続している場合の他の内国法人の株式等をいう。',
+            keywords: ['発行済株式等', '1/3超', '基準日等', '継続している']
+          },
+          {
+            heading: '〔5〕 非支配目的株式等・〔6〕 手続規定（法23⑥⑦）★★',
+            text: '非支配目的株式等とは、発行済株式等の5％以下を基準日等において有する場合の株式等及び特定株式投資信託の受益権をいう。なお、益金不算入の規定は、確定申告書、修正申告書又は更正請求書に一定の事項を記載した明細書の添付がある場合に限り適用し、その記載金額を限度とする。',
+            keywords: ['5％以下', '特定株式投資信託', '確定申告書', '明細書の添付', '記載金額を限度']
+          }
+        ]
+      },
+      {
+        id: 'houjin-5-4',
+        subject: '法人税法',
+        code: '5-4',
+        unit: '5 資産',
+        title: '有価証券の譲渡損益及び算出方法',
+        status: '繰越履歴あり',
+        priorityTag: '繰越履歴(1回)・次回12/22',
+        reviewCount: 1,
+        failCount: 1,
+        lastDate: '2026/12/08',
+        nextDate: '2026/12/22',
+        inDailyQueue: true,
+        chunks: [
+          {
+            heading: '〔1〕 譲渡損益（法61の2①）★★',
+            text: '内国法人が有価証券を譲渡した場合には、その譲渡利益額又は譲渡損失額は、その譲渡契約日等の属する事業年度の益金の額又は損金の額に算入する。譲渡利益額は譲渡により通常得べき対価の額（みなし配当金額を控除した金額）から譲渡原価の額を控除した金額とする。',
+            keywords: ['有価証券', '譲渡利益額', '譲渡損失額', '譲渡契約日等', 'みなし配当金額', '譲渡原価']
+          },
+          {
+            heading: '〔2〕 一単位当たりの帳簿価額の算出方法・〔3〕 選定（令119の2①、令119の5）★',
+            text: '有価証券の譲渡原価の額を計算する場合における一単位当たりの帳簿価額の算出方法は、移動平均法又は総平均法とする。算出方法は、売買目的有価証券、満期保有目的等有価証券又はその他有価証券の区分ごとに、かつ、その種類ごとに選定し、確定申告書の提出期限までに書面により納税地の所轄税務署長に届出なければならない。',
+            keywords: ['移動平均法', '総平均法', '売買目的有価証券', '満期保有目的等有価証券', '区分ごとに', '種類ごとに']
+          },
+          {
+            heading: '〔4〕 変更・〔5〕 法定算出方法（令119の6、令119の7①）★',
+            text: '算出方法を変更しようとするときは、新たな算出方法を採用しようとする事業年度開始の日の前日までに、変更のための申請書を納税地の所轄税務署長に提出し、その承認を受けなければならない。なお、算出方法を選定しなかった場合又は選定した算出方法により算出しなかった場合には、移動平均法とする。',
+            keywords: ['事業年度開始の日の前日まで', '承認', '法定算出方法', '移動平均法']
+          }
+        ]
+      },
+      {
+        id: 'houjin-5-5',
+        subject: '法人税法',
+        code: '5-5',
+        unit: '5 資産',
+        title: '有価証券の期末評価及び売買目的有価証券の意義',
+        status: '繰越履歴あり',
+        priorityTag: '繰越履歴(1回)・次回12/23',
+        reviewCount: 1,
+        failCount: 1,
+        lastDate: '2026/12/09',
+        nextDate: '2026/12/23',
+        inDailyQueue: true,
+        chunks: [
+          {
+            heading: '〔1〕 期末評価額（法61の3①、令119の13、令119の14）★★',
+            text: '内国法人が事業年度終了の時において有する売買目的有価証券の期末評価額は、時価法により評価した金額（時価評価金額）とする。売買目的外有価証券の期末評価額は、原価法により評価した金額とする。',
+            keywords: ['売買目的有価証券', '時価法', '時価評価金額', '売買目的外有価証券', '原価法']
+          },
+          {
+            heading: '〔2〕 評価損益（法61の3②④、令119の15①）★★',
+            text: '内国法人が事業年度終了の時において売買目的有価証券を有する場合には、その売買目的有価証券に係る評価益又は評価損は、資産の評価益の益金不算入又は評価損の損金不算入の規定にかかわらず、その事業年度の益金の額又は損金の額に算入する。なお、その金額に相当する金額は、翌事業年度の損金の額又は益金の額に算入する。',
+            keywords: ['評価益', '評価損', '益金不算入', '損金不算入', '翌事業年度']
+          },
+          {
+            heading: '〔3〕 売買目的有価証券の意義（法61の3①、令119の12）★★',
+            text: '短期的な価格の変動を利用して利益を得る目的で取得した有価証券として、専担者が短期売買目的でその取得の取引を行ったもの、その取得日において短期売買目的で取得した旨を帳簿書類に記載したもの、その他一定のものをいう。',
+            keywords: ['短期的な価格の変動', '専担者', '短期売買目的', '取得日', '帳簿書類に記載']
+          }
+        ]
+      },
+      {
+        id: 'kokuzei-3-16',
+        subject: '国税徴収法',
+        code: '3-16',
+        unit: '3 滞納処分',
+        title: '交付要求',
+        status: '復習待ち',
+        priorityTag: '復習待ち（次回12/29）',
+        reviewCount: 1,
+        failCount: 0,
+        lastDate: '2026/12/15',
+        nextDate: '2026/12/29',
+        inDailyQueue: false,
+        chunks: [
+          {
+            heading: '〔1〕 要件・〔2〕 手続（徴82①②③）★★',
+            text: '滞納者の財産につき強制換価手続が行われた場合には、税務署長は、執行機関に対し、交付要求をしなければならない。交付要求は、交付要求書をその執行機関に交付することにより行い、滞納者及び質権者等のうち知れている者に交付要求通知書により通知しなければならない。',
+            keywords: ['強制換価手続', '執行機関', '交付要求', '交付要求書', '交付要求通知書']
+          },
+          {
+            heading: '〔4〕 交付要求の制限（徴83）★★',
+            text: '税務署長は、滞納者が他に換価の容易な財産で第三者の権利の目的となっていないものを有しており、かつ、その財産によりその国税の全額を徴収することができると認められるときは、交付要求をしないものとする。',
+            keywords: ['換価の容易な財産', '第三者の権利の目的となっていない', '全額を徴収', '交付要求をしない']
+          },
+          {
+            heading: '〔5〕 交付要求の解除請求（徴85）★★',
+            text: '強制換価手続により配当を受けることができる債権者は、交付要求により自己の債権の全部又は一部の弁済を受けることができないこと、かつ、滞納者が他に換価の容易な財産で第三者の権利の目的となっていないものを有し、その財産により交付要求に係る国税の全額を徴収することができることを理由として、税務署長に対し交付要求を解除すべきことを請求することができる。',
+            keywords: ['配当を受けることができる債権者', '弁済を受けることができない', '解除請求']
+          }
+        ]
+      },
+      {
+        id: 'kokuzei-3-17',
+        subject: '国税徴収法',
+        code: '3-17',
+        unit: '3 滞納処分',
+        title: '参加差押え',
+        status: '復習待ち',
+        priorityTag: '復習待ち（次回1/1）',
+        reviewCount: 1,
+        failCount: 0,
+        lastDate: '2026/12/18',
+        nextDate: '2027/01/01',
+        inDailyQueue: false,
+        chunks: [
+          {
+            heading: '〔1〕 要件（徴86①）★★',
+            text: '滞納者の財産についてすでに滞納処分による差押えがされていること、その財産が動産及び有価証券、不動産・船舶・航空機・自動車・建設機械及び小型船舶、又は電話加入権であること、かつ、参加差押えをする国税につき滞納処分による差押えの要件を充足しているときは、税務署長は、行政機関等に対し、参加差押えをすることができる。',
+            keywords: ['参加差押え', '滞納処分による差押え', '動産及び有価証券', '電話加入権', '行政機関等']
+          },
+          {
+            heading: '〔2〕 手続（徴86）★★',
+            text: '参加差押えは、交付要求書に代えて参加差押書を滞納処分をした行政機関等に交付することにより行う。また、滞納者及び質権者等のうち知れている者に参加差押通知書により通知し、電話加入権であるときは第三債務者に通知し、不動産等については参加差押えの登記を関係機関に嘱託しなければならない。',
+            keywords: ['参加差押書', '参加差押通知書', '第三債務者', '登記を関係機関に嘱託']
+          }
+        ]
+      },
+      {
+        id: 'kokuzei-6-1',
+        subject: '国税徴収法',
+        code: '6-1',
+        unit: '6 その他',
+        title: '納付委託',
+        status: '未着手',
+        priorityTag: '辞書例示論点',
+        reviewCount: 0,
+        failCount: 0,
+        lastDate: '',
+        nextDate: '',
+        inDailyQueue: false,
+        chunks: [
+          {
+            heading: '〔1〕 要件（通55①）★',
+            text: '納税の猶予又は換価の猶予に係る国税、支払期日以後に納期限の到来する国税、その他納税者が誠実な意思を有し徴収上有利と認められる滞納国税を納付するため、最近において確実に取り立てることができる有価証券と取立費用の提供があるときは、徴収職員は、その証券の取立てと納付の委託を受けることができる。',
+            keywords: ['納付委託', '納税の猶予', '換価の猶予', '誠実な意思', '取立費用', '有価証券']
+          },
+          {
+            heading: '〔2〕 手続・〔3〕 担保としての効果（通55②③④）★',
+            text: '徴収職員は、納付委託を受けたときは、納付受託証書を交付しなければならない。また、必要があるときは確実と認める金融機関に再委託をすることができる。なお、納税の猶予又は換価の猶予に係る国税につき納付委託があった場合において、担保の提供の必要がないと認められるに至ったときは、その限度において担保の提供があったものとすることができる。',
+            keywords: ['納付受託証書', '再委託', '担保としての効果']
+          }
+        ]
+      },
+      {
+        id: 'houjin-2-1',
+        subject: '法人税法',
+        code: '2-1',
+        unit: '2 所得金額の計算',
+        title: '各事業年度の所得の金額の計算方法',
+        status: '定着済',
+        priorityTag: '定着済（次回3/17）',
+        reviewCount: 4,
+        failCount: 0,
+        lastDate: '2026/12/17',
+        nextDate: '2027/03/17',
+        inDailyQueue: false,
+        chunks: [
+          {
+            heading: '〔1〕 課税標準・〔2〕 所得の金額・〔3〕 益金の額（法21、法22①②）★★',
+            text: '各事業年度の所得に対する法人税の課税標準は、各事業年度の所得の金額とし、その事業年度の益金の額から損金の額を控除した金額とする。益金の額に算入すべき金額は、別段の定めがあるものを除き、資産の販売、有償又は無償による資産の譲渡又は役務の提供、無償による資産の譲受けその他の取引で資本等取引以外のものに係るその事業年度の収益の額とする。',
+            keywords: ['課税標準', '各事業年度の所得の金額', '別段の定め', '資本等取引', '収益の額']
+          },
+          {
+            heading: '〔4〕 損金の額・〔5〕 計算基準・参考 債務確定の意義（法22③④、基通2-2-12）★★',
+            text: '損金の額に算入すべき金額は、売上原価等の原価の額、償却費以外の費用で事業年度終了の日までに債務の確定しないものを除く販売費・一般管理費等の費用の額、及び資本等取引以外の損失の額とし、一般に公正妥当と認められる会計処理の基準に従って計算される。債務確定とは、債務の成立、具体的な給付をすべき原因事実の発生、金額の合理的算定の3要件すべてに該当する場合をいう。',
+            keywords: ['債務確定', '一般に公正妥当と認められる会計処理の基準', '原因事実', '合理的算定']
+          }
+        ]
+      },
+      {
+        id: 'houjin-5-14',
+        subject: '法人税法',
+        code: '5-14',
+        unit: '5 資産',
+        title: 'デリバティブ取引に係るみなし決済及び現物決済 繰延ヘッジ 時価ヘッジ',
+        status: '未着手',
+        priorityTag: '辞書例示論点',
+        reviewCount: 0,
+        failCount: 0,
+        lastDate: '',
+        nextDate: '',
+        inDailyQueue: false,
+        chunks: [
+          {
+            heading: '〔1〕 原則 みなし決済・現物決済（法61の5①③④、令120①）★★',
+            text: '内国法人がデリバティブ取引を行った場合において、事業年度終了の時において未決済デリバティブ取引があるときは、その時において決済したものとみなして算出した利益の額又は損失の額相当額は、その事業年度の益金の額又は損金の額に算入する。なお、その金額は翌事業年度の損金の額又は益金の額に算入する。',
+            keywords: ['みなし決済', '未決済デリバティブ取引', '利益の額又は損失の額相当額', '翌事業年度']
+          },
+          {
+            heading: '〔2〕 繰延ヘッジ・〔3〕 時価ヘッジ（法61の6、法61の7）★',
+            text: 'ヘッジ対象資産等損失額を減少させるためにデリバティブ取引等を行い有効であると認められるときは、その有効部分の損益相当額はその事業年度の益金又は損金に算入せず、ヘッジ対象資産等の譲渡等の日の属する事業年度に算入する。売買目的外有価証券の価額変動損失を減少させる時価ヘッジの場合は、有価証券の価額と帳簿価額との差額のうち対応する部分の金額を損金又は益金に算入する。',
+            keywords: ['繰延ヘッジ', '時価ヘッジ', '有効である', 'ヘッジ対象資産等']
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. PRELOADED TAX LAW PRONUNCIATION DICTIONARY & OVERRIDES
+    // =========================================================================
+    const DEFAULT_DICTIONARY = [
+      // User-requested explicit examples & core tax terms
+      { id: 'd1', pattern: '納付委託', reading: 'のうふいたく', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 200, enabled: true },
+      { id: 'd2', pattern: '交付要求', reading: 'こうふようきゅう', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 200, enabled: true },
+      { id: 'd3', pattern: '参加差押え', reading: 'さんかさしおさえ', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 200, enabled: true },
+      { id: 'd4', pattern: '各事業年度の所得の金額の計算方法', reading: 'かくじぎょうねんどのしょとくのきんがくのけいさんほうほう', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 220, enabled: true },
+      { id: 'd5', pattern: 'みなし決済', reading: 'みなしけっさい', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 200, enabled: true },
+      { id: 'd6', pattern: '強制換価手続', reading: 'きょうせいかんかてつづき', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 180, enabled: true },
+      { id: 'd7', pattern: '差押先着手', reading: 'さしおさえさきちゃくしゅ', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 180, enabled: true },
+      { id: 'd8', pattern: '交付要求先着手', reading: 'こうふようきゅうさきちゃくしゅ', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 190, enabled: true },
+      { id: 'd9', pattern: '差押換え', reading: 'さしおさえがえ', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 180, enabled: true },
+      { id: 'd10', pattern: '滞納処分', reading: 'たいのうしょぶん', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 170, enabled: true },
+      { id: 'd11', pattern: '換価代金', reading: 'かんかだいきん', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 170, enabled: true },
+      { id: 'd12', pattern: '換価', reading: 'かんか', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 150, enabled: true },
+      { id: 'd13', pattern: '譲渡担保財産', reading: 'じょうとたんぽざいさん', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 180, enabled: true },
+      { id: 'd14', pattern: '物的納税責任', reading: 'ぶってきのうぜいせきにん', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 180, enabled: true },
+      { id: 'd15', pattern: '法定納期限等', reading: 'ほうていのうきげんとう', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 180, enabled: true },
+      { id: 'd16', pattern: '先取特権', reading: 'さきどりとっけん', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 170, enabled: true },
+      { id: 'd17', pattern: '質権者等', reading: 'しちけんしゃとう', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 170, enabled: true },
+      { id: 'd18', pattern: '嘱託', reading: 'しょくたく', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 160, enabled: true },
+      { id: 'd19', pattern: '留置き', reading: 'とめおき', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 170, enabled: true },
+      { id: 'd20', pattern: '日没後', reading: 'にちぼつご', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 160, enabled: true },
+      { id: 'd21', pattern: '日出前', reading: 'にっしゅつまえ', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 160, enabled: true },
+      { id: 'd22', pattern: '益金不算入', reading: 'えききんふさんにゅう', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 180, enabled: true },
+      { id: 'd23', pattern: '損金不算入', reading: 'そんきんふさんにゅう', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 180, enabled: true },
+      { id: 'd24', pattern: '損金経理', reading: 'そんきんけいり', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 170, enabled: true },
+      { id: 'd25', pattern: '完全子法人株式等', reading: 'かんぜんこほうじんかぶしきとう', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 190, enabled: true },
+      { id: 'd26', pattern: '非支配目的株式等', reading: 'ひしはいもくてきかぶしきとう', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 190, enabled: true },
+      { id: 'd27', pattern: '売買目的外有価証券', reading: 'ばいばいもくてきがいゆうかしょうけん', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 195, enabled: true },
+      { id: 'd28', pattern: '売買目的有価証券', reading: 'ばいばいもくてきゆうかしょうけん', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 190, enabled: true },
+      { id: 'd29', pattern: '専担者', reading: 'せんたんしゃ', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 170, enabled: true },
+      { id: 'd30', pattern: '繰延ヘッジ', reading: 'くりのべへっじ', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 180, enabled: true },
+      { id: 'd31', pattern: '時価ヘッジ', reading: 'じかへっじ', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 180, enabled: true },
+      { id: 'd32', pattern: '役務の提供', reading: 'えきむのていきょう', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 170, enabled: true },
+      { id: 'd33', pattern: '別段の定め', reading: 'べつだんのさだめ', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 170, enabled: true },
+      { id: 'd34', pattern: '基因', reading: 'きいん', category: '専門用語', matchType: 'contains', scope: 'ALL', priority: 160, enabled: true },
+      { id: 'd35', pattern: '先だって', reading: 'さきだって', category: '個別オーバーライド', matchType: 'contains', scope: 'ALL', priority: 160, enabled: true },
+      // Problem numbers, legal citations & overrides
+      { id: 'd36', pattern: '1-1', reading: 'いちのいち', category: '数字・問題番号', matchType: 'contains', scope: 'ALL', priority: 250, enabled: true },
+      { id: 'd37', pattern: '(\\d+)-(\\d+)', reading: '$1の$2', category: '数字・問題番号', matchType: 'regex', scope: 'ALL', priority: 140, enabled: true },
+      { id: 'd38', pattern: '1/3超', reading: 'さんぶんのいちちょう', category: '数字・問題番号', matchType: 'contains', scope: 'ALL', priority: 210, enabled: true },
+      { id: 'd39', pattern: '基通(\\d+)の(\\d+)の(\\d+)', reading: 'きほんつうたつ$1の$2の$3', category: '条文・略称', matchType: 'regex', scope: 'ALL', priority: 135, enabled: true },
+      { id: 'd40', pattern: '基通2-2-12', reading: 'きほんつうたつにのいのじゅうに', category: '条文・略称', matchType: 'contains', scope: 'ALL', priority: 260, enabled: true },
+      { id: 'd41', pattern: '徴令', reading: 'ちょうしゅうほうしこうれい', category: '条文・略称', matchType: 'contains', scope: 'ALL', priority: 190, enabled: true },
+      { id: 'd42', pattern: '措法', reading: 'そぜいとくべつそちほう', category: '条文・略称', matchType: 'contains', scope: 'ALL', priority: 190, enabled: true },
+      { id: 'd43', pattern: '徴(\\d+)', reading: 'ちょうしゅうほうだい$1じょう', category: '条文・略称', matchType: 'regex', scope: 'ALL', priority: 130, enabled: true },
+      { id: 'd44', pattern: '通(\\d+)', reading: 'つうそくほうだい$1じょう', category: '条文・略称', matchType: 'regex', scope: 'ALL', priority: 130, enabled: true },
+      { id: 'd45', pattern: '法(\\d+)', reading: 'ほうじんぜいほうだい$1じょう', category: '条文・略称', matchType: 'regex', scope: 'ALL', priority: 125, enabled: true },
+      { id: 'd46', pattern: '令(\\d+)', reading: 'しこうれいだい$1じょう', category: '条文・略称', matchType: 'regex', scope: 'ALL', priority: 125, enabled: true },
+      { id: 'd47', pattern: '〔(\\d+)〕', reading: 'かっこ$1、', category: '数字・問題番号', matchType: 'regex', scope: 'ALL', priority: 120, enabled: true },
+      { id: 'd48', pattern: '★★', reading: '、じゅうようどに', category: '個別オーバーライド', matchType: 'contains', scope: 'ALL', priority: 150, enabled: true },
+      { id: 'd49', pattern: '★', reading: '、じゅうようどいち', category: '個別オーバーライド', matchType: 'contains', scope: 'ALL', priority: 145, enabled: true }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT (with safe localStorage persistence)
+    // =========================================================================
+    const STORAGE_KEYS = {
+      dict: 'tax_car_player_dict_v1',
+      theories: 'tax_car_player_theories_v1',
+      settings: 'tax_car_player_settings_v1'
+    };
+
+    function safeLoad(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSave(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        // Ignore storage quota / sandbox restrictions
+      }
+    }
+
+    const state = {
+      theories: safeLoad(STORAGE_KEYS.theories, DEFAULT_THEORIES),
+      dictionary: safeLoad(STORAGE_KEYS.dict, DEFAULT_DICTIONARY),
+      settings: safeLoad(STORAGE_KEYS.settings, {
+        rate: 1.1,
+        pitch: 1.0,
+        pauseSec: 1.5,
+        readCitations: true,
+        readTitle: true,
+        btAutoPlay: true,
+        dailyLimit: 5,
+        voiceURI: '',
+        gasUrl: '',
+        gasAutoSync: true,
+        lastSyncAt: ''
+      }),
+      activeTab: 'player',
+      mode: 'continuous', // continuous | shadowing | repeat
+      repeatSubject: 'ALL',
+      repeatUnit: 'ALL',
+      repeatLoopType: 'unit-loop', // unit-loop | single-loop
+      currentTheoryId: 'kokuzei-1-1',
+      currentChunkIdx: 0,
+      isPlaying: false,
+      showRubyPreview: true,
+      driveMode: false,
+      btConnected: false,
+      btDeviceName: '',
+      voiceCmdActive: false,
+      // Shadowing runtime
+      isRecording: false,
+      recordedAudioUrl: null,
+      mediaRecorder: null,
+      recordedChunks: [],
+      shadowRecognizer: null,
+      cmdRecognizer: null,
+      pauseTimer: null
+    };
+
+    // =========================================================================
+    // 4. UTILITIES & TOAST
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 border-sky-500/50 text-sky-100',
+        success: 'bg-emerald-950 border-emerald-500/60 text-emerald-100',
+        warn: 'bg-amber-950 border-amber-500/60 text-amber-100',
+        error: 'bg-rose-950 border-rose-500/60 text-rose-100'
+      };
+      el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border text-xs font-semibold shadow-xl transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    // =========================================================================
+    // 5. DICTIONARY & OVERRIDE ENGINE
+    // =========================================================================
+    function applyPronunciationRules(text, theoryId = 'ALL') {
+      let result = String(text || '');
+      if (!state.settings.readCitations) {
+        result = result.replace(/（(?:徴|通|法|令|措法|徴令|基通)[^）]*）/g, '');
+      }
+
+      const activeRules = state.dictionary
+        .filter(r => r.enabled && (r.scope === 'ALL' || r.scope === theoryId))
+        .sort((a, b) => (b.priority - a.priority) || (b.pattern.length - a.pattern.length));
+
+      const applied = [];
+      for (const rule of activeRules) {
+        if (!rule.pattern) continue;
+        try {
+          let regex;
+          if (rule.matchType === 'regex') {
+            regex = new RegExp(rule.pattern, 'g');
+          } else if (rule.matchType === 'exact') {
+            regex = new RegExp(`(?<![A-Za-z0-9_])${escapeRegExp(rule.pattern)}(?![A-Za-z0-9_])`, 'g');
+          } else {
+            regex = new RegExp(escapeRegExp(rule.pattern), 'g');
+          }
+          if (regex.test(result)) {
+            result = result.replace(regex, rule.reading);
+            applied.push(rule);
+          }
+        } catch (e) {
+          // Skip invalid user regex gracefully
+        }
+      }
+      // Clean circle numbers for smooth TTS
+      const circleMap = { '①': 'だいいっこう', '②': 'だいにこう', '③': 'だいさんこう', '④': 'だいよんこう', '⑤': 'だいごこう', '⑥': 'だいろっこう', '⑦': 'だいななこう' };
+      result = result.replace(/[①-⑦]/g, m => circleMap[m] || m);
+      return { spoken: result, applied };
+    }
+
+    // =========================================================================
+    // 6. QUEUE & FILTERING LOGIC
+    // =========================================================================
+    function getActiveQueue() {
+      if (state.mode === 'repeat') {
+        return state.theories.filter(t => {
+          const matchSub = state.repeatSubject === 'ALL' || t.subject === state.repeatSubject;
+          const matchUnit = state.repeatUnit === 'ALL' || t.unit === state.repeatUnit;
+          return matchSub && matchUnit;
+        });
+      }
+      const queued = state.theories.filter(t => t.inDailyQueue);
+      const limit = Number(state.settings.dailyLimit) || 5;
+      return queued.slice(0, limit);
+    }
+
+    function getCurrentTheory() {
+      return state.theories.find(t => t.id === state.currentTheoryId) || getActiveQueue()[0] || state.theories[0];
+    }
+
+    // =========================================================================
+    // 7. SPEECH SYNTHESIS & MEDIA SESSION ENGINE (MOBILE-HARDENED + FALLBACK)
+    // =========================================================================
+    let availableVoices = [];
+    let activeUtterance = null;
+    let fallbackInterval = null;
+    let audioCtx = null;
+    let ttsFallbackNotified = false;
+
+    function isSpeechSynthesisSupported() {
+      return (
+        typeof window !== 'undefined' &&
+        'speechSynthesis' in window &&
+        window.speechSynthesis &&
+        typeof window.speechSynthesis.speak === 'function' &&
+        typeof window.SpeechSynthesisUtterance !== 'undefined'
+      );
+    }
+
+    function playGuideChime(freq = 660, durationSec = 0.09) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durationSec);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + durationSec);
+      } catch (e) {
+        // Ignore audio context restriction
+      }
+    }
+
+    function stopFallbackTimer() {
+      if (fallbackInterval) {
+        clearInterval(fallbackInterval);
+        fallbackInterval = null;
+      }
+      const wrap = document.getElementById('fallback-progress-wrap');
+      if (wrap) wrap.classList.add('hidden');
+    }
+
+    function runFallbackTeleprompter(spokenText, onEndCallback) {
+      stopFallbackTimer();
+      const wrap = document.getElementById('fallback-progress-wrap');
+      const bar = document.getElementById('fallback-progress-bar');
+      const timeLabel = document.getElementById('fallback-progress-time');
+      const rate = Number(state.settings.rate) || 1.1;
+      // Estimate realistic Japanese reading duration (~5.5 chars/sec at 1.0x)
+      const totalMs = Math.max(1800, Math.round((spokenText.length / (5.5 * rate)) * 1000));
+      const startTs = Date.now();
+      playGuideChime(680, 0.08);
+      if (wrap) wrap.classList.remove('hidden');
+      if (bar) bar.style.width = '0%';
+      if (timeLabel) timeLabel.textContent = `残り ${(totalMs / 1000).toFixed(1)}s`;
+
+      fallbackInterval = setInterval(() => {
+        const elapsed = Date.now() - startTs;
+        const pct = Math.min(100, (elapsed / totalMs) * 100);
+        const remSec = Math.max(0, (totalMs - elapsed) / 1000);
+        if (bar) bar.style.width = `${pct.toFixed(1)}%`;
+        if (timeLabel) timeLabel.textContent = `残り ${remSec.toFixed(1)}s`;
+        if (elapsed >= totalMs) {
+          stopFallbackTimer();
+          playGuideChime(520, 0.07);
+          if (onEndCallback) onEndCallback();
+        }
+      }, 120);
+    }
+
+    function updateTtsEnvironmentUI() {
+      const banner = document.getElementById('tts-fallback-banner');
+      if (!banner) return;
+      if (!isSpeechSynthesisSupported()) {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function populateVoices() {
+      const select = document.getElementById('setting-voice');
+      if (!select) return;
+      if (!isSpeechSynthesisSupported()) {
+        select.innerHTML = '<option value="">音声合成非対応環境（字幕自動進行モード）</option>';
+        return;
+      }
+      const voices = window.speechSynthesis.getVoices() || [];
+      availableVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('ja'));
+      select.innerHTML = '';
+      if (availableVoices.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'システム標準日本語音声（自動選択）';
+        select.appendChild(opt);
+        return;
+      }
+      availableVoices.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} (${v.lang})`;
+        if (state.settings.voiceURI === v.voiceURI) opt.selected = true;
+        select.appendChild(opt);
+      });
+      if (!state.settings.voiceURI && availableVoices[0]) {
+        state.settings.voiceURI = availableVoices[0].voiceURI;
+      }
+    }
+
+    function speakText(rawText, theoryId, onEndCallback) {
+      stopFallbackTimer();
+      const { spoken } = applyPronunciationRules(rawText, theoryId);
+
+      if (!isSpeechSynthesisSupported()) {
+        updateTtsEnvironmentUI();
+        if (!ttsFallbackNotified) {
+          showToast('アプリ内ブラウザのため字幕自動進行モードで再生します（音声はChrome/SafariでHTMLを開くと利用可能）', 'warn');
+          ttsFallbackNotified = true;
+        }
+        runFallbackTeleprompter(spoken, onEndCallback);
+        return;
+      }
+
+      try {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+        const utter = new SpeechSynthesisUtterance(spoken);
+        activeUtterance = utter;
+        utter.lang = 'ja-JP';
+        utter.rate = Number(state.settings.rate) || 1.1;
+        utter.pitch = Number(state.settings.pitch) || 1.0;
+        const chosen = availableVoices.find(v => v.voiceURI === state.settings.voiceURI);
+        if (chosen) utter.voice = chosen;
+
+        utter.onend = () => {
+          if (activeUtterance === utter) activeUtterance = null;
+          if (onEndCallback) onEndCallback();
+        };
+        utter.onerror = (ev) => {
+          if (activeUtterance === utter) activeUtterance = null;
+          const errType = ev && ev.error ? ev.error : '';
+          if (errType === 'canceled' || errType === 'interrupted') {
+            return;
+          }
+          // Runtime TTS error (e.g., restricted WebView): fall back to teleprompter
+          const banner = document.getElementById('tts-fallback-banner');
+          if (banner) banner.classList.remove('hidden');
+          showToast('音声合成を開始できなかったため、字幕自動進行モードに切り替えました', 'warn');
+          runFallbackTeleprompter(spoken, onEndCallback);
+        };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        const banner = document.getElementById('tts-fallback-banner');
+        if (banner) banner.classList.remove('hidden');
+        runFallbackTeleprompter(spoken, onEndCallback);
+      }
+    }
+
+    function updateMediaSession() {
+      if (!('mediaSession' in navigator)) return;
+      const theory = getCurrentTheory();
+      if (!theory) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: `問題${theory.code} ${theory.title}`,
+          artist: `${theory.subject} / ${theory.unit}`,
+          album: '税理士試験 理論暗記 車内リスニング'
+        });
+        navigator.mediaSession.playbackState = state.isPlaying ? 'playing' : 'paused';
+        navigator.mediaSession.setActionHandler('play', () => startPlayback());
+        navigator.mediaSession.setActionHandler('pause', () => pausePlayback());
+        navigator.mediaSession.setActionHandler('previoustrack', () => prevTrack());
+        navigator.mediaSession.setActionHandler('nexttrack', () => nextTrack());
+      } catch (e) {
+        // Safe fallback
+      }
+    }
+
+    function startPlayback() {
+      const theory = getCurrentTheory();
+      if (!theory) {
+        showToast('再生キューに理論がありません', 'warn');
+        return;
+      }
+      clearTimeout(state.pauseTimer);
+      state.isPlaying = true;
+      updatePlayerUI();
+      updateMediaSession();
+      playCurrentChunk();
+    }
+
+    function pausePlayback() {
+      clearTimeout(state.pauseTimer);
+      stopFallbackTimer();
+      activeUtterance = null;
+      state.isPlaying = false;
+      if (isSpeechSynthesisSupported()) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      updatePlayerUI();
+      updateMediaSession();
+    }
+
+    function stopPlayback() {
+      pausePlayback();
+      state.currentChunkIdx = 0;
+      updatePlayerUI();
+    }
+
+    function playCurrentChunk() {
+      if (!state.isPlaying) return;
+      const theory = getCurrentTheory();
+      if (!theory) return;
+      const chunk = theory.chunks[state.currentChunkIdx];
+      if (!chunk) return;
+
+      updatePlayerUI();
+      const prefix = (state.currentChunkIdx === 0 && state.settings.readTitle)
+        ? `${theory.subject}、問題${theory.code}、${theory.title}。`
+        : '';
+      const fullRaw = `${prefix}${chunk.heading}。${chunk.text}`;
+
+      speakText(fullRaw, theory.id, () => {
+        if (!state.isPlaying) return;
+        if (state.mode === 'shadowing') {
+          state.isPlaying = false;
+          updatePlayerUI();
+          startShadowingRecording();
+          return;
+        }
+        const pauseMs = (Number(state.settings.pauseSec) || 1.5) * 1000;
+        state.pauseTimer = setTimeout(() => {
+          if (!state.isPlaying) return;
+          advanceAfterChunk();
+        }, pauseMs);
+      });
+    }
+
+    function advanceAfterChunk() {
+      const theory = getCurrentTheory();
+      if (state.currentChunkIdx < theory.chunks.length - 1) {
+        state.currentChunkIdx++;
+        playCurrentChunk();
+        return;
+      }
+      // Finished theory
+      const queue = getActiveQueue();
+      const idx = queue.findIndex(t => t.id === theory.id);
+      if (state.mode === 'repeat' && state.repeatLoopType === 'single-loop') {
+        state.currentChunkIdx = 0;
+        playCurrentChunk();
+        return;
+      }
+      if (idx >= 0 && idx < queue.length - 1) {
+        state.currentTheoryId = queue[idx + 1].id;
+        state.currentChunkIdx = 0;
+        playCurrentChunk();
+      } else if (state.mode === 'repeat' && queue.length > 0) {
+        state.currentTheoryId = queue[0].id;
+        state.currentChunkIdx = 0;
+        playCurrentChunk();
+      } else {
+        state.isPlaying = false;
+        state.currentChunkIdx = 0;
+        updatePlayerUI();
+        showToast('本日の再生キューをすべて完了しました', 'success');
+      }
+    }
+
+    function prevTrack() {
+      const queue = getActiveQueue();
+      if (queue.length === 0) return;
+      const idx = queue.findIndex(t => t.id === state.currentTheoryId);
+      const prevIdx = idx > 0 ? idx - 1 : queue.length - 1;
+      state.currentTheoryId = queue[prevIdx].id;
+      state.currentChunkIdx = 0;
+      if (state.isPlaying) playCurrentChunk();
+      else updatePlayerUI();
+    }
+
+    function nextTrack() {
+      const queue = getActiveQueue();
+      if (queue.length === 0) return;
+      const idx = queue.findIndex(t => t.id === state.currentTheoryId);
+      const nextIdx = (idx + 1) % queue.length;
+      state.currentTheoryId = queue[nextIdx].id;
+      state.currentChunkIdx = 0;
+      if (state.isPlaying) playCurrentChunk();
+      else updatePlayerUI();
+    }
+
+    // =========================================================================
+    // 8. SHADOWING RECORDING & AUTO-SCORING ENGINE
+    // =========================================================================
+    function normalizeForScore(str) {
+      return String(str || '')
+        .replace(/[、。・（）()〔〕「」\s　]/g, '')
+        .replace(/徴\d+[①-⑦]?/g, '')
+        .replace(/法\d+[①-⑦]?/g, '')
+        .toLowerCase();
+    }
+
+    function evaluateShadowing(spokenText) {
+      const theory = getCurrentTheory();
+      const chunk = theory?.chunks[state.currentChunkIdx];
+      if (!chunk) return;
+      const targetNorm = normalizeForScore(chunk.text);
+      const spokenNorm = normalizeForScore(spokenText);
+
+      if (!spokenNorm) {
+        showToast('判定する発話テキストが空です', 'warn');
+        return;
+      }
+
+      // Bigram Dice coefficient for Japanese similarity
+      const bigrams = s => {
+        const set = [];
+        for (let i = 0; i < s.length - 1; i++) set.push(s.slice(i, i + 2));
+        return set;
+      };
+      const bgTarget = bigrams(targetNorm);
+      const bgSpoken = bigrams(spokenNorm);
+      const spokenMap = {};
+      bgSpoken.forEach(b => { spokenMap[b] = (spokenMap[b] || 0) + 1; });
+      let hits = 0;
+      bgTarget.forEach(b => {
+        if (spokenMap[b] > 0) {
+          hits++;
+          spokenMap[b]--;
+        }
+      });
+      const simScore = bgTarget.length > 0 ? Math.min(100, Math.round((2 * hits / (bgTarget.length + bgSpoken.length)) * 100)) : 0;
+
+      // Keyword coverage check
+      const keywords = chunk.keywords || [];
+      const matchedKw = [];
+      const missedKw = [];
+      keywords.forEach(kw => {
+        const kwNorm = normalizeForScore(kw);
+        const { spoken: kwRuby } = applyPronunciationRules(kw, theory.id);
+        const kwRubyNorm = normalizeForScore(kwRuby);
+        if (spokenNorm.includes(kwNorm) || (kwRubyNorm && spokenNorm.includes(kwRubyNorm))) {
+          matchedKw.push(kw);
+        } else {
+          missedKw.push(kw);
+        }
+      });
+      const kwScore = keywords.length > 0 ? Math.round((matchedKw.length / keywords.length) * 100) : simScore;
+      const totalScore = Math.round(simScore * 0.55 + kwScore * 0.45);
+
+      let rank = 'C (要再確認)';
+      let rankClass = 'bg-rose-500/20 text-rose-300';
+      if (totalScore >= 85) { rank = 'S (合格レベル)'; rankClass = 'bg-emerald-500/20 text-emerald-300'; }
+      else if (totalScore >= 70) { rank = 'A (良好)'; rankClass = 'bg-sky-500/20 text-sky-300'; }
+      else if (totalScore >= 50) { rank = 'B (あと一歩)'; rankClass = 'bg-amber-500/20 text-amber-300'; }
+
+      document.getElementById('shadow-score-total').textContent = `${totalScore}%`;
+      document.getElementById('shadow-score-kw').textContent = `${kwScore}%`;
+      const badge = document.getElementById('shadow-rank-badge');
+      badge.textContent = rank;
+      badge.className = `px-2.5 py-0.5 rounded-full text-xs font-extrabold ${rankClass}`;
+
+      const fb = document.getElementById('shadow-kw-feedback');
+      const okHtml = matchedKw.map(k => `<span class="inline-block px-1.5 py-0.5 mr-1 mb-1 rounded bg-emerald-500/20 text-emerald-300">✓ ${escapeHtml(k)}</span>`).join('');
+      const ngHtml = missedKw.map(k => `<span class="inline-block px-1.5 py-0.5 mr-1 mb-1 rounded bg-rose-500/20 text-rose-300">× ${escapeHtml(k)}</span>`).join('');
+      fb.innerHTML = `<div class="mb-1 text-slate-300 font-semibold">重要キーワード判定:</div>${okHtml}${ngHtml || '<span class="text-emerald-300">全重要キーワードを網羅しています！</span>'}`;
+    }
+
+    async function startShadowingRecording() {
+      if (state.isRecording) {
+        stopShadowingRecording();
+        return;
+      }
+      state.isRecording = true;
+      document.getElementById('label-shadow-rec').textContent = '録音停止・判定';
+      document.getElementById('shadow-state-dot').className = 'w-2.5 h-2.5 rounded-full bg-rose-500 pulse-ring';
+      document.getElementById('shadow-status-text').textContent = '録音・音声認識中... 話し終わったら停止してください';
+
+      // Start SpeechRecognition if available
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SR) {
+        try {
+          const rec = new SR();
+          rec.lang = 'ja-JP';
+          rec.continuous = true;
+          rec.interimResults = true;
+          let finalTranscript = '';
+          rec.onresult = (e) => {
+            let interim = '';
+            for (let i = e.resultIndex; i < e.results.length; i++) {
+              if (e.results[i].isFinal) finalTranscript += e.results[i][0].transcript;
+              else interim += e.results[i][0].transcript;
+            }
+            document.getElementById('shadow-transcript').value = finalTranscript + interim;
+          };
+          rec.onerror = () => {
+            document.getElementById('shadow-status-text').textContent = '音声認識待機終了（テキスト入力での判定も可能です）';
+          };
+          rec.start();
+          state.shadowRecognizer = rec;
+        } catch (e) {
+          // Safe fallback
+        }
+      }
+
+      // Start MediaRecorder if mic permission allowed
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          state.recordedChunks = [];
+          const mr = new MediaRecorder(stream);
+          mr.ondataavailable = e => { if (e.data.size > 0) state.recordedChunks.push(e.data); };
+          mr.onstop = () => {
+            const blob = new Blob(state.recordedChunks, { type: 'audio/webm' });
+            if (state.recordedAudioUrl) URL.revokeObjectURL(state.recordedAudioUrl);
+            state.recordedAudioUrl = URL.createObjectURL(blob);
+            const playBtn = document.getElementById('btn-shadow-play-rec');
+            playBtn.disabled = false;
+            playBtn.className = 'px-3 py-2 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 font-semibold text-xs flex items-center gap-1.5 border border-sky-500/40 transition';
+            stream.getTracks().forEach(t => t.stop());
+          };
+          mr.start();
+          state.mediaRecorder = mr;
+        } catch (e) {
+          showToast('マイク権限が利用できないため、テキスト判定モードで待機します', 'warn');
+        }
+      }
+    }
+
+    function stopShadowingRecording() {
+      state.isRecording = false;
+      document.getElementById('label-shadow-rec').textContent = '録音開始';
+      document.getElementById('shadow-state-dot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+      document.getElementById('shadow-status-text').textContent = '判定完了';
+      if (state.shadowRecognizer) {
+        try { state.shadowRecognizer.stop(); } catch (e) {}
+        state.shadowRecognizer = null;
+      }
+      if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+        try { state.mediaRecorder.stop(); } catch (e) {}
+      }
+      const txt = document.getElementById('shadow-transcript').value.trim();
+      if (txt) evaluateShadowing(txt);
+    }
+
+    // =========================================================================
+    // 9. BLUETOOTH DETECTION & VOICE COMMANDS
+    // =========================================================================
+    async function scanAudioDevices() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+        showToast('このブラウザでは出力デバイス自動検知に非対応です（シミュレーション可）', 'info');
+        return;
+      }
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const btDevice = devices.find(d => d.kind === 'audiooutput' && /bluetooth|car|hands-free|airpods|bt/i.test(d.label || ''));
+        if (btDevice) {
+          setBluetoothState(true, btDevice.label || 'Bluetoothオーディオ');
+        } else {
+          showToast('Bluetooth車載機器は未検出です（シミュレーションボタンで動作確認可能）', 'info');
+        }
+      } catch (e) {
+        showToast('デバイススキャンに失敗しました', 'warn');
+      }
+    }
+
+    function setBluetoothState(connected, name = 'Car Audio Bluetooth (Hands-Free)') {
+      state.btConnected = connected;
+      state.btDeviceName = connected ? name : '';
+      const hBtn = document.getElementById('btn-bt-status');
+      const hIcon = document.getElementById('icon-bt-header');
+      const hLabel = document.getElementById('label-bt-header');
+      const sBadge = document.getElementById('setting-bt-badge');
+      const sDesc = document.getElementById('setting-bt-device-name');
+      const driveBt = document.getElementById('drive-bt-label');
+
+      if (connected) {
+        hBtn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-sky-500/60 bg-sky-500/20 text-sky-300 transition';
+        hIcon.className = 'w-3.5 h-3.5 text-sky-400';
+        hLabel.textContent = 'BT接続中';
+        sBadge.textContent = '接続済';
+        sBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300';
+        sDesc.textContent = `接続先: ${name}（MediaSessionステアリング操作有効）`;
+        driveBt.textContent = `Bluetooth接続済: ${name}`;
+        showToast(`Bluetooth接続を検知: ${name}`, 'success');
+        if (state.settings.btAutoPlay && !state.isPlaying) {
+          showToast('車載自動再生トリガーにより読み上げを開始します', 'info');
+          startPlayback();
+        }
+      } else {
+        hBtn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 transition';
+        hIcon.className = 'w-3.5 h-3.5 text-slate-400';
+        hLabel.textContent = 'BT未接続';
+        sBadge.textContent = '未接続';
+        sBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400';
+        sDesc.textContent = '標準オーディオ出力を使用中（MediaSession API ステアリング操作対応済）';
+        driveBt.textContent = 'Bluetooth待機中';
+      }
+    }
+
+    function executeVoiceCommand(cmd) {
+      const clean = String(cmd || '').trim();
+      if (/再生|スタート|開始/.test(clean)) {
+        startPlayback();
+        showToast(`音声コマンド実行: 「${clean}」→ 再生開始`, 'success');
+      } else if (/一時停止|停止|ストップ|止めて/.test(clean)) {
+        pausePlayback();
+        showToast(`音声コマンド実行: 「${clean}」→ 一時停止`, 'info');
+      } else if (/次へ|スキップ|つぎ/.test(clean)) {
+        nextTrack();
+        showToast(`音声コマンド実行: 「${clean}」→ 次の理論`, 'info');
+      } else if (/前へ|戻る|まえ/.test(clean)) {
+        prevTrack();
+        showToast(`音声コマンド実行: 「${clean}」→ 前の理論`, 'info');
+      } else if (/もう一回|リピート|繰り返/.test(clean)) {
+        if (state.isPlaying) playCurrentChunk();
+        else startPlayback();
+        showToast(`音声コマンド実行: 「${clean}」→ 現在チャンクを再再生`, 'info');
+      } else if (/速度上げて|速く|早く/.test(clean)) {
+        state.settings.rate = Math.min(2.0, Math.round((Number(state.settings.rate) + 0.2) * 10) / 10);
+        syncSettingsUI();
+        safeSave(STORAGE_KEYS.settings, state.settings);
+        showToast(`音声コマンド実行: 再生速度を ${state.settings.rate}x に変更`, 'success');
+      } else if (/速度下げて|遅く|ゆっくり/.test(clean)) {
+        state.settings.rate = Math.max(0.7, Math.round((Number(state.settings.rate) - 0.2) * 10) / 10);
+        syncSettingsUI();
+        safeSave(STORAGE_KEYS.settings, state.settings);
+        showToast(`音声コマンド実行: 再生速度を ${state.settings.rate}x に変更`, 'success');
+      } else if (/シャドーイング/.test(clean)) {
+        setMode('shadowing');
+        showToast('音声コマンド実行: シャドーイングモードへ切替', 'success');
+      }
+    }
+
+    function toggleVoiceCommands() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (state.voiceCmdActive) {
+        state.voiceCmdActive = false;
+        if (state.cmdRecognizer) {
+          try { state.cmdRecognizer.stop(); } catch (e) {}
+          state.cmdRecognizer = null;
+        }
+        updateVoiceCmdButtons();
+        showToast('ハンズフリー音声操作をOFFにしました', 'info');
+        return;
+      }
+      if (!SR) {
+        showToast('このブラウザは音声コマンド認識に未対応です（設定画面のテストボタンをご利用ください）', 'warn');
+        return;
+      }
+      try {
+        const rec = new SR();
+        rec.lang = 'ja-JP';
+        rec.continuous = true;
+        rec.interimResults = false;
+        rec.onresult = e => {
+          const last = e.results[e.results.length - 1];
+          if (last && last[0]) executeVoiceCommand(last[0].transcript);
+        };
+        rec.onend = () => {
+          if (state.voiceCmdActive) {
+            try { rec.start(); } catch (err) {}
+          }
+        };
+        rec.start();
+        state.cmdRecognizer = rec;
+        state.voiceCmdActive = true;
+        updateVoiceCmdButtons();
+        showToast('ハンズフリー音声操作ON（「次へ」「一時停止」等で操作可能）', 'success');
+      } catch (e) {
+        showToast('音声操作の開始に失敗しました', 'warn');
+      }
+    }
+
+    function updateVoiceCmdButtons() {
+      const hBtn = document.getElementById('btn-voice-cmd-header');
+      const hLabel = document.getElementById('label-voice-header');
+      const sBtn = document.getElementById('btn-toggle-voice-cmd');
+      if (state.voiceCmdActive) {
+        hBtn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-emerald-500/60 bg-emerald-500/20 text-emerald-300 transition';
+        hLabel.textContent = '音声操作ON';
+        sBtn.textContent = 'ON（待受中）';
+        sBtn.className = 'px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold transition';
+      } else {
+        hBtn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 transition';
+        hLabel.textContent = '音声操作OFF';
+        sBtn.textContent = 'OFF';
+        sBtn.className = 'px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition';
+      }
+    }
+
+    // =========================================================================
+    // 10. UI RENDERING
+    // =========================================================================
+    function setTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition bg-sky-500/15 text-sky-300 border border-sky-500/30'
+          : 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent';
+      });
+      if (tabName === 'dictionary') {
+        renderDictionaryTable();
+        updateDictTestPreview();
+      } else if (tabName === 'library') {
+        renderLibraryGrid();
+      }
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      const labels = {
+        continuous: '連続自動読み上げ',
+        shadowing: 'シャドーイング録音・判定',
+        repeat: 'ジャンル・単元別リピート'
+      };
+      document.getElementById('active-mode-badge').textContent = labels[mode];
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === mode;
+        btn.className = active
+          ? 'mode-btn p-3 rounded-xl border text-left transition bg-sky-500/15 border-sky-500/50 text-white'
+          : 'mode-btn p-3 rounded-xl border text-left transition bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-600';
+      });
+      document.getElementById('shadowing-panel').classList.toggle('hidden', mode !== 'shadowing');
+      document.getElementById('repeat-controls-bar').classList.toggle('hidden', mode !== 'repeat');
+      populateRepeatUnits();
+      const queue = getActiveQueue();
+      if (queue.length > 0 && !queue.some(t => t.id === state.currentTheoryId)) {
+        state.currentTheoryId = queue[0].id;
+        state.currentChunkIdx = 0;
+      }
+      updatePlayerUI();
+    }
+
+    function populateRepeatUnits() {
+      const unitSelect = document.getElementById('repeat-unit');
+      const filtered = state.theories.filter(t => state.repeatSubject === 'ALL' || t.subject === state.repeatSubject);
+      const units = [...new Set(filtered.map(t => t.unit))];
+      const prev = unitSelect.value;
+      unitSelect.innerHTML = '<option value="ALL">全単元</option>';
+      units.forEach(u => {
+        const opt = document.createElement('option');
+        opt.value = u;
+        opt.textContent = u;
+        if (u === prev) opt.selected = true;
+        unitSelect.appendChild(opt);
+      });
+      if (!units.includes(state.repeatUnit)) state.repeatUnit = 'ALL';
+    }
+
+    function updatePlayerUI() {
+      const queue = getActiveQueue();
+      const theory = getCurrentTheory();
+      document.getElementById('queue-limit-label').textContent = state.mode === 'repeat' ? queue.length : state.settings.dailyLimit;
+      document.getElementById('queue-count-badge').textContent = `${queue.length}題`;
+      document.getElementById('badge-dict-count').textContent = state.dictionary.filter(d => d.enabled).length;
+
+      // Play/Pause button state
+      const playIcon = document.getElementById('icon-play-pause');
+      const playLabel = document.getElementById('label-play-pause');
+      const drivePlayIcon = document.getElementById('drive-icon-play');
+      const drivePlayLabel = document.getElementById('drive-label-play');
+      if (state.isPlaying) {
+        playIcon.setAttribute('data-lucide', 'pause');
+        playLabel.textContent = '一時停止';
+        drivePlayIcon.setAttribute('data-lucide', 'pause');
+        drivePlayLabel.textContent = '一時停止';
+      } else {
+        playIcon.setAttribute('data-lucide', 'play');
+        playLabel.textContent = '読み上げ開始';
+        drivePlayIcon.setAttribute('data-lucide', 'play');
+        drivePlayLabel.textContent = '再生';
+      }
+
+      if (theory) {
+        document.getElementById('player-subject-badge').textContent = theory.subject;
+        document.getElementById('player-subject-badge').className = theory.subject === '国税徴収法'
+          ? 'px-2 py-0.5 rounded text-[11px] font-bold bg-sky-500/20 text-sky-300'
+          : 'px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-500/20 text-indigo-300';
+        document.getElementById('player-code-badge').textContent = `問題 ${theory.code}`;
+        document.getElementById('player-status-badge').textContent = theory.priorityTag || theory.status;
+        document.getElementById('player-title').textContent = theory.title;
+        document.getElementById('player-meta').textContent = `単元: ${theory.unit} / 暗記${theory.reviewCount}回 / 次回予定: ${theory.nextDate || '未設定'}`;
+
+        // Drive mode sync
+        document.getElementById('drive-subject').textContent = theory.subject;
+        document.getElementById('drive-code').textContent = `問題 ${theory.code}`;
+        document.getElementById('drive-title').textContent = theory.title;
+        const activeChunk = theory.chunks[state.currentChunkIdx] || theory.chunks[0];
+        if (activeChunk) {
+          document.getElementById('drive-chunk-heading').textContent = activeChunk.heading;
+          document.getElementById('drive-chunk-text').textContent = activeChunk.text;
+          const { spoken, applied } = applyPronunciationRules(`${activeChunk.heading}。${activeChunk.text}`, theory.id);
+          document.getElementById('active-chunk-spoken').textContent = spoken;
+          const hitsEl = document.getElementById('active-chunk-hits');
+          if (applied.length === 0) {
+            hitsEl.innerHTML = '<span class="text-slate-500">このチャンクに該当する辞書置換はありません</span>';
+          } else {
+            hitsEl.innerHTML = applied.map(r => `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-200">${escapeHtml(r.pattern)} → ${escapeHtml(r.reading)}</span>`).join('');
+          }
+        }
+
+        // Render chunks
+        const chunksEl = document.getElementById('chunks-container');
+        chunksEl.innerHTML = theory.chunks.map((c, idx) => {
+          const isActive = idx === state.currentChunkIdx;
+          const { spoken } = applyPronunciationRules(c.text, theory.id);
+          return `
+            <div data-chunk-idx="${idx}" class="chunk-item cursor-pointer p-3.5 rounded-xl border transition ${isActive ? 'chunk-active border-sky-500/40' : 'bg-slate-950/60 border-slate-800/80 hover:border-slate-700'}">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-xs font-bold ${isActive ? 'text-sky-300' : 'text-slate-300'}">${escapeHtml(c.heading)}</span>
+                <span class="text-[10px] font-mono text-slate-500">#${idx + 1}/${theory.chunks.length}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${escapeHtml(c.text)}</p>
+              ${state.showRubyPreview ? `<div class="mt-2 pt-2 border-t border-slate-800/80 text-[11px] font-mono text-amber-300/90 leading-relaxed"><span class="text-[10px] text-slate-500 mr-1">[読み]</span>${escapeHtml(spoken)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Queue List
+      const qEl = document.getElementById('queue-list');
+      if (queue.length === 0) {
+        qEl.innerHTML = '<div class="p-4 text-center text-xs text-slate-500">該当する理論がありません。単元・キュー管理から選択してください。</div>';
+      } else {
+        qEl.innerHTML = queue.map((t, i) => {
+          const isCur = theory && t.id === theory.id;
+          return `
+            <button type="button" data-queue-id="${t.id}" class="queue-item-btn w-full text-left p-3 rounded-xl border transition ${isCur ? 'bg-sky-500/15 border-sky-500/50' : 'bg-slate-900/70 border-slate-800 hover:border-slate-700'}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold ${t.subject === '国税徴収法' ? 'text-sky-400' : 'text-indigo-400'}">${i + 1}. ${escapeHtml(t.subject)} ${escapeHtml(t.code)}</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${t.status === '要復習' ? 'bg-rose-500/20 text-rose-300' : t.failCount > 0 ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-400'}">${escapeHtml(t.status)}</span>
+              </div>
+              <div class="text-xs font-bold text-white mt-1 line-clamp-1">${escapeHtml(t.title)}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(t.unit)}</div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      lucide.createIcons();
+    }
+
+    function renderDictionaryTable() {
+      const q = (document.getElementById('dict-search').value || '').trim().toLowerCase();
+      const cat = document.getElementById('dict-filter-cat').value;
+      const filtered = state.dictionary.filter(d => {
+        const matchCat = cat === 'ALL' || d.category === cat;
+        const matchQ = !q || d.pattern.toLowerCase().includes(q) || d.reading.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      }).sort((a, b) => b.priority - a.priority);
+
+      document.getElementById('dict-filtered-count').textContent = `${filtered.length}件 / 全${state.dictionary.length}件`;
+      document.getElementById('badge-dict-count').textContent = state.dictionary.filter(d => d.enabled).length;
+
+      // Populate scope dropdown with theories
+      const scopeSel = document.getElementById('dict-scope');
+      const currentScope = scopeSel.value;
+      scopeSel.innerHTML = '<option value="ALL">全理論に適用</option>';
+      state.theories.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = `${t.subject} ${t.code} のみ`;
+        if (t.id === currentScope) opt.selected = true;
+        scopeSel.appendChild(opt);
+      });
+
+      const tbody = document.getElementById('dict-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-500">一致する辞書エントリがありません</td></tr>';
+        return;
+      }
+      const matchLabels = { contains: '部分一致', exact: '完全一致', regex: '正規表現' };
+      tbody.innerHTML = filtered.map(d => `
+        <tr class="hover:bg-slate-900/60 transition ${d.enabled ? '' : 'opacity-45'}">
+          <td class="py-2.5 px-3">
+            <input type="checkbox" data-dict-toggle="${d.id}" ${d.enabled ? 'checked' : ''} class="dict-toggle w-4 h-4 accent-sky-500 cursor-pointer" />
+          </td>
+          <td class="py-2.5 px-3 font-mono font-semibold text-white">
+            ${escapeHtml(d.pattern)}
+            ${d.scope !== 'ALL' ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 text-[10px]">個別:${escapeHtml(d.scope)}</span>` : ''}
+          </td>
+          <td class="py-2.5 px-3 font-mono text-amber-300">${escapeHtml(d.reading)}</td>
+          <td class="py-2.5 px-3 hidden sm:table-cell">
+            <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]">${escapeHtml(d.category)}</span>
+            <span class="text-[10px] text-slate-500 ml-1">${matchLabels[d.matchType] || d.matchType} / P:${d.priority}</span>
+          </td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap">
+            <button type="button" data-dict-speak="${d.id}" class="dict-speak-btn p-1.5 rounded hover:bg-slate-800 text-amber-300" title="試聴"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></button>
+            <button type="button" data-dict-edit="${d.id}" class="dict-edit-btn p-1.5 rounded hover:bg-slate-800 text-sky-400" title="編集"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+            <button type="button" data-dict-del="${d.id}" class="dict-del-btn p-1.5 rounded hover:bg-rose-950/60 text-rose-400" title="削除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </td>
+        </tr>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function updateDictTestPreview() {
+      const input = document.getElementById('dict-test-input').value;
+      const { spoken, applied } = applyPronunciationRules(input, 'ALL');
+      document.getElementById('dict-test-output').textContent = spoken;
+      const rulesEl = document.getElementById('dict-test-applied-rules');
+      rulesEl.innerHTML = applied.map(r => `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-[10px] text-amber-200">${escapeHtml(r.pattern)}→${escapeHtml(r.reading)}</span>`).join('');
+    }
+
+    function renderLibraryGrid() {
+      const sub = document.getElementById('lib-filter-subject').value;
+      const st = document.getElementById('lib-filter-status').value;
+      const list = state.theories.filter(t => {
+        const okSub = sub === 'ALL' || t.subject === sub;
+        const okSt = st === 'ALL' || t.status === st;
+        return okSub && okSt;
+      });
+      const grid = document.getElementById('library-grid');
+      grid.innerHTML = list.map(t => `
+        <div class="p-4 rounded-xl bg-slate-900/80 border ${t.inDailyQueue ? 'border-sky-500/50' : 'border-slate-800'} flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.subject === '国税徴収法' ? 'bg-sky-500/20 text-sky-300' : 'bg-indigo-500/20 text-indigo-300'}">${escapeHtml(t.subject)}</span>
+                <span class="text-xs font-mono font-bold text-amber-300">${escapeHtml(t.code)}</span>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.status === '要復習' ? 'bg-rose-500/20 text-rose-300' : t.failCount > 0 ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-300'}">${escapeHtml(t.priorityTag || t.status)}</span>
+            </div>
+            <h4 class="text-sm font-bold text-white mt-1.5">${escapeHtml(t.title)}</h4>
+            <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(t.unit)} ・ 条文チャンク${t.chunks.length}件</p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <input type="checkbox" data-lib-queue="${t.id}" ${t.inDailyQueue ? 'checked' : ''} class="lib-queue-cb w-4 h-4 accent-sky-500" />
+              本日のキューに含める
+            </label>
+            <button type="button" data-lib-play="${t.id}" class="lib-play-btn px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 text-xs font-semibold transition">
+              今すぐ再生
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function syncSettingsUI() {
+      document.getElementById('quick-rate').value = state.settings.rate;
+      document.getElementById('quick-rate-val').textContent = `${state.settings.rate}x`;
+      document.getElementById('setting-rate').value = state.settings.rate;
+      document.getElementById('setting-rate-val').textContent = `${state.settings.rate}x`;
+      document.getElementById('setting-pitch').value = state.settings.pitch;
+      document.getElementById('setting-pitch-val').textContent = `${state.settings.pitch}`;
+      document.getElementById('setting-pause').value = state.settings.pauseSec;
+      document.getElementById('setting-pause-val').textContent = `${state.settings.pauseSec}秒`;
+      document.getElementById('setting-read-citations').checked = !!state.settings.readCitations;
+      document.getElementById('setting-read-title').checked = !!state.settings.readTitle;
+      document.getElementById('setting-bt-autoplay').checked = !!state.settings.btAutoPlay;
+      document.getElementById('select-daily-limit').value = String(state.settings.dailyLimit || 5);
+    }
+
+    // =========================================================================
+    // 11. IMPORT / EXPORT HANDLERS
+    // =========================================================================
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+
+    function exportDictionaryJSON() {
+      downloadBlob(JSON.stringify(state.dictionary, null, 2), 'tax_pronunciation_dict.json', 'application/json');
+      showToast('辞書データをJSONでエクスポートしました', 'success');
+    }
+
+    function exportDictionaryCSV() {
+      const header = 'pattern,reading,category,matchType,scope,priority,enabled\n';
+      const rows = state.dictionary.map(d =>
+        [d.pattern, d.reading, d.category, d.matchType, d.scope, d.priority, d.enabled]
+          .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')
+      ).join('\n');
+      downloadBlob('\uFEFF' + header + rows, 'tax_pronunciation_dict.csv', 'text/csv;charset=utf-8');
+      showToast('辞書データをCSVでエクスポートしました', 'success');
+    }
+
+    function importDictionaryFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || '').replace(/^\uFEFF/, '').trim();
+        try {
+          let imported = [];
+          if (file.name.endsWith('.json') || text.startsWith('[')) {
+            const parsed = JSON.parse(text);
+            if (!Array.isArray(parsed)) throw new Error('JSON配列形式である必要があります');
+            imported = parsed.filter(r => r.pattern && r.reading).map((r, i) => ({
+              id: r.id || `imp_${Date.now()}_${i}`,
+              pattern: String(r.pattern),
+              reading: String(r.reading),
+              category: r.category || '専門用語',
+              matchType: r.matchType || 'contains',
+              scope: r.scope || 'ALL',
+              priority: Number(r.priority) || 100,
+              enabled: r.enabled !== false
+            }));
+          } else {
+            // Simple CSV parser
+            const lines = text.split(/\r?\n/).filter(Boolean);
+            const startIdx = lines[0].toLowerCase().includes('pattern') ? 1 : 0;
+            for (let i = startIdx; i < lines.length; i++) {
+              const cols = lines[i].match(/("([^"]|"")*"|[^,]*)/g).filter((_, idx) => idx % 2 === 0 || true);
+              const cleaned = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').replace(/""/g, '"').trim());
+              if (cleaned[0] && cleaned[1]) {
+                imported.push({
+                  id: `imp_${Date.now()}_${i}`,
+                  pattern: cleaned[0],
+                  reading: cleaned[1],
+                  category: cleaned[2] || '専門用語',
+                  matchType: cleaned[3] || 'contains',
+                  scope: cleaned[4] || 'ALL',
+                  priority: Number(cleaned[5]) || 100,
+                  enabled: cleaned[6] !== 'false'
+                });
+              }
+            }
+          }
+          if (imported.length === 0) throw new Error('有効な辞書データが見つかりません');
+          // Merge by pattern
+          const existingMap = new Map(state.dictionary.map(d => [d.pattern + '::' + d.scope, d]));
+          imported.forEach(item => existingMap.set(item.pattern + '::' + item.scope, item));
+          state.dictionary = Array.from(existingMap.values());
+          safeSave(STORAGE_KEYS.dict, state.dictionary);
+          renderDictionaryTable();
+          updateDictTestPreview();
+          updatePlayerUI();
+          showToast(`${imported.length}件の辞書エントリをインポートしました`, 'success');
+        } catch (err) {
+          showToast(`インポート失敗: ${err.message}`, 'error');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    // =========================================================================
+    // 11.5 GOOGLE SHEETS (GAS API) SYNC ENGINE
+    // =========================================================================
+    function updateSyncUI(statusText, tone = 'idle') {
+      const badge = document.getElementById('gas-sync-status');
+      const headerLabel = document.getElementById('label-header-sync');
+      const headerIcon = document.getElementById('icon-header-sync');
+      const urlInput = document.getElementById('setting-gas-url');
+      const autoCb = document.getElementById('setting-gas-autosync');
+      const subtitle = document.getElementById('header-subtitle');
+
+      if (urlInput && urlInput.value !== (state.settings.gasUrl || '')) {
+        urlInput.value = state.settings.gasUrl || '';
+      }
+      if (autoCb) autoCb.checked = state.settings.gasAutoSync !== false;
+
+      if (badge) {
+        badge.textContent = statusText;
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold border ' + (
+          tone === 'ok'
+            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+            : tone === 'loading'
+              ? 'bg-sky-500/15 text-sky-300 border-sky-500/40'
+              : tone === 'error'
+                ? 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+                : 'bg-slate-800 text-slate-300 border-slate-700'
+        );
+      }
+      if (headerLabel) {
+        headerLabel.textContent = tone === 'loading' ? '同期中...' : (state.settings.gasUrl ? 'シート同期' : 'シート未連携');
+      }
+      if (headerIcon) {
+        headerIcon.classList.toggle('animate-spin', tone === 'loading');
+      }
+      if (subtitle && state.settings.lastSyncAt) {
+        subtitle.textContent = `管理シート同期済（${state.settings.lastSyncAt}）・国税徴収法 / 法人税法（大原2027対策）`;
+      }
+    }
+
+    function autoPrioritizeDailyQueue() {
+      const limit = Number(state.settings.dailyLimit) || 5;
+      const scoreTheory = t => {
+        let score = 0;
+        if (t.status === '要復習') score += 1000;
+        if ((Number(t.failedCount) || 0) > 0) score += 500 + (Number(t.failedCount) || 0) * 10;
+        if (t.status === '復習待ち') score += 200;
+        if (t.nextReview) {
+          const ts = Date.parse(t.nextReview.replace(/\//g, '-'));
+          if (!Number.isNaN(ts)) score += Math.max(0, 100 - Math.floor((ts - Date.now()) / 86400000));
+        }
+        return score;
+      };
+      const sorted = [...state.theories].sort((a, b) => scoreTheory(b) - scoreTheory(a));
+      const topIds = new Set(sorted.slice(0, limit).map(t => t.id));
+      state.theories.forEach(t => { t.inDailyQueue = topIds.has(t.id); });
+    }
+
+    async function syncFromSheet(silent = false) {
+      const gasUrl = (state.settings.gasUrl || '').trim();
+      if (!gasUrl) {
+        if (!silent) {
+          setTab('settings');
+          showToast('先に「車載連携・音声設定」でGASウェブアプリURLを登録してください', 'warn');
+        }
+        return;
+      }
+      if (!gasUrl.startsWith('https://')) {
+        showToast('URLは https:// で始まるGASウェブアプリURLを指定してください', 'error');
+        return;
+      }
+
+      updateSyncUI('管理シートから取得中...', 'loading');
+      try {
+        const res = await fetch(gasUrl, { method: 'GET', cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error((data && data.error) || 'レスポンス形式が不正です');
+
+        // 1. Update review statuses on existing theories from masterStatus
+        const masterMap = data.masterStatus || {};
+        const byId = new Map(state.theories.map(t => [t.id, t]));
+        byId.forEach((theory, id) => {
+          const m = masterMap[id];
+          if (m) {
+            theory.reviewCount = m.reviewCount;
+            theory.lastReviewed = m.lastReviewed || theory.lastReviewed;
+            theory.nextReview = m.nextReview || theory.nextReview;
+            theory.status = m.status || theory.status;
+            theory.failedCount = m.failedCount;
+            if (m.unit) theory.unit = m.unit;
+            if (m.title) theory.title = m.title;
+          }
+        });
+
+        // 2. Merge accumulated theories from 「車内リスニング_理論本文」
+        let addedCount = 0;
+        let updatedCount = 0;
+        if (Array.isArray(data.theories)) {
+          data.theories.forEach(remote => {
+            if (!remote || !remote.id || !Array.isArray(remote.chunks) || remote.chunks.length === 0) return;
+            if (byId.has(remote.id)) {
+              const existing = byId.get(remote.id);
+              existing.chunks = remote.chunks;
+              existing.title = remote.title || existing.title;
+              existing.unit = remote.unit || existing.unit;
+              existing.status = remote.status || existing.status;
+              existing.reviewCount = remote.reviewCount != null ? remote.reviewCount : existing.reviewCount;
+              existing.nextReview = remote.nextReview || existing.nextReview;
+              existing.failedCount = remote.failedCount != null ? remote.failedCount : existing.failedCount;
+              updatedCount++;
+            } else {
+              byId.set(remote.id, remote);
+              addedCount++;
+            }
+          });
+        }
+        state.theories = Array.from(byId.values());
+        autoPrioritizeDailyQueue();
+        safeSave(STORAGE_KEYS.theories, state.theories);
+
+        // 3. Merge dictionary entries if sheet has them
+        if (Array.isArray(data.dictionary) && data.dictionary.length > 0) {
+          const dictByKey = new Map(state.dictionary.map(d => [`${d.pattern}__${d.scope}`, d]));
+          data.dictionary.forEach(rd => {
+            if (!rd || !rd.pattern || !rd.reading) return;
+            dictByKey.set(`${rd.pattern}__${rd.scope || 'ALL'}`, rd);
+          });
+          state.dictionary = Array.from(dictByKey.values());
+          safeSave(STORAGE_KEYS.dict, state.dictionary);
+        }
+
+        const now = new Date();
+        state.settings.lastSyncAt = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        safeSave(STORAGE_KEYS.settings, state.settings);
+
+        populateRepeatUnits();
+        renderLibraryGrid();
+        renderDictionaryTable();
+        updateDictTestPreview();
+        updatePlayerUI();
+        updateSyncUI(`同期済 (${state.settings.lastSyncAt})`, 'ok');
+        showToast(`管理シートと同期しました（全${state.theories.length}題 / 新規+${addedCount}・更新${updatedCount}）`, 'success');
+      } catch (err) {
+        updateSyncUI('同期エラー', 'error');
+        showToast(`管理シート同期失敗: ${err.message}`, 'error');
+      }
+    }
+
+    async function pushDictionaryToSheet() {
+      const gasUrl = (state.settings.gasUrl || '').trim();
+      if (!gasUrl || !gasUrl.startsWith('https://')) {
+        showToast('先にGASウェブアプリURLを設定してください', 'warn');
+        return;
+      }
+      updateSyncUI('辞書をシートへ保存中...', 'loading');
+      try {
+        const res = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveDictionary', dictionary: state.dictionary })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error((data && data.error) || '保存に失敗しました');
+        updateSyncUI(`辞書保存済 (${data.savedCount}語)`, 'ok');
+        showToast(`読み仮名辞書（${data.savedCount}語）を管理シートへ保存しました`, 'success');
+      } catch (err) {
+        updateSyncUI('辞書保存エラー', 'error');
+        showToast(`辞書保存失敗: ${err.message}`, 'error');
+      }
+    }
+
+    function checkUrlApiBootstrap() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const apiParam = params.get('api');
+        if (apiParam && apiParam.startsWith('https://script.google.com/')) {
+          state.settings.gasUrl = apiParam.trim();
+          safeSave(STORAGE_KEYS.settings, state.settings);
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+          showToast('スマホ用リンクから管理シート連携URLを自動設定しました', 'success');
+        }
+      } catch (e) {
+        // Ignore URL parsing errors
+      }
+    }
+
+    // =========================================================================
+    // 12. EVENT LISTENERS & INIT
+    // =========================================================================
+    function bindEvents() {
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => setTab(btn.dataset.tab));
+      });
+      document.getElementById('btn-jump-dict').addEventListener('click', () => setTab('dictionary'));
+
+      // Modes
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => setMode(btn.dataset.mode));
+      });
+
+      // Repeat Filters
+      document.getElementById('repeat-subject').addEventListener('change', e => {
+        state.repeatSubject = e.target.value;
+        populateRepeatUnits();
+        updatePlayerUI();
+      });
+      document.getElementById('repeat-unit').addEventListener('change', e => {
+        state.repeatUnit = e.target.value;
+        updatePlayerUI();
+      });
+      document.getElementById('repeat-loop-type').addEventListener('change', e => {
+        state.repeatLoopType = e.target.value;
+        showToast(state.repeatLoopType === 'single-loop' ? '現在の1題リピートに設定しました' : '選択単元ループに設定しました', 'info');
+      });
+
+      // Daily limit
+      document.getElementById('select-daily-limit').addEventListener('change', e => {
+        state.settings.dailyLimit = Number(e.target.value);
+        safeSave(STORAGE_KEYS.settings, state.settings);
+        updatePlayerUI();
+      });
+
+      // Transport Controls
+      document.getElementById('btn-play-pause').addEventListener('click', () => state.isPlaying ? pausePlayback() : startPlayback());
+      document.getElementById('btn-stop').addEventListener('click', stopPlayback);
+      document.getElementById('btn-prev-track').addEventListener('click', prevTrack);
+      document.getElementById('btn-next-track').addEventListener('click', nextTrack);
+      document.getElementById('btn-prev-chunk').addEventListener('click', () => {
+        if (state.currentChunkIdx > 0) {
+          state.currentChunkIdx--;
+          if (state.isPlaying) playCurrentChunk(); else updatePlayerUI();
+        }
+      });
+      document.getElementById('btn-next-chunk').addEventListener('click', () => {
+        const t = getCurrentTheory();
+        if (t && state.currentChunkIdx < t.chunks.length - 1) {
+          state.currentChunkIdx++;
+          if (state.isPlaying) playCurrentChunk(); else updatePlayerUI();
+        }
+      });
+
+      // Chunk & Queue click delegation
+      document.getElementById('chunks-container').addEventListener('click', e => {
+        const item = e.target.closest('.chunk-item');
+        if (!item) return;
+        state.currentChunkIdx = Number(item.dataset.chunkIdx);
+        if (state.isPlaying) playCurrentChunk();
+        else updatePlayerUI();
+      });
+      document.getElementById('queue-list').addEventListener('click', e => {
+        const btn = e.target.closest('.queue-item-btn');
+        if (!btn) return;
+        state.currentTheoryId = btn.dataset.queueId;
+        state.currentChunkIdx = 0;
+        if (state.isPlaying) playCurrentChunk();
+        else updatePlayerUI();
+      });
+
+      // Ruby toggle
+      document.getElementById('btn-toggle-ruby-view').addEventListener('click', () => {
+        state.showRubyPreview = !state.showRubyPreview;
+        document.getElementById('label-ruby-view').textContent = `読み変換表示: ${state.showRubyPreview ? 'ON' : 'OFF'}`;
+        updatePlayerUI();
+      });
+
+      // Shadowing buttons
+      document.getElementById('btn-shadow-cycle').addEventListener('click', () => {
+        state.mode = 'shadowing';
+        startPlayback();
+      });
+      document.getElementById('btn-shadow-rec-only').addEventListener('click', startShadowingRecording);
+      document.getElementById('btn-shadow-evaluate').addEventListener('click', () => {
+        evaluateShadowing(document.getElementById('shadow-transcript').value);
+      });
+      document.getElementById('btn-shadow-play-rec').addEventListener('click', () => {
+        if (state.recordedAudioUrl) {
+          const audio = new Audio(state.recordedAudioUrl);
+          audio.play();
+        }
+      });
+      document.getElementById('btn-shadow-demo').addEventListener('click', () => {
+        const t = getCurrentTheory();
+        const c = t?.chunks[state.currentChunkIdx];
+        if (!c) return;
+        // Create a realistic partial spoken sample (drops ~15% at end to show scoring)
+        const sample = c.text.slice(0, Math.floor(c.text.length * 0.85));
+        document.getElementById('shadow-transcript').value = sample;
+        evaluateShadowing(sample);
+        showToast('テスト発話テキストで自動判定を実行しました', 'success');
+      });
+
+      // Drive Mode Overlay
+      document.getElementById('btn-drive-mode').addEventListener('click', () => {
+        state.driveMode = true;
+        document.getElementById('drive-mode-overlay').classList.remove('hidden');
+        document.getElementById('drive-mode-overlay').classList.add('flex');
+        updatePlayerUI();
+      });
+      document.getElementById('btn-close-drive').addEventListener('click', () => {
+        state.driveMode = false;
+        document.getElementById('drive-mode-overlay').classList.add('hidden');
+        document.getElementById('drive-mode-overlay').classList.remove('flex');
+      });
+      document.getElementById('drive-btn-play').addEventListener('click', () => state.isPlaying ? pausePlayback() : startPlayback());
+      document.getElementById('drive-btn-prev').addEventListener('click', prevTrack);
+      document.getElementById('drive-btn-next').addEventListener('click', nextTrack);
+
+      // Dictionary Live Tester
+      document.getElementById('dict-test-input').addEventListener('input', updateDictTestPreview);
+      document.getElementById('btn-test-sample').addEventListener('click', () => {
+        document.getElementById('dict-test-input').value = '問題1-1（徴12①）納付委託、交付要求、参加差押え、各事業年度の所得の金額の計算方法（法22②・基通2-2-12）、みなし決済 ★★';
+        updateDictTestPreview();
+      });
+      document.getElementById('btn-test-speak').addEventListener('click', () => {
+        speakText(document.getElementById('dict-test-input').value, 'ALL');
+      });
+
+      // Dictionary Form (Add / Edit)
+      document.getElementById('dict-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('dict-edit-id').value;
+        const entry = {
+          id: editId || `usr_${Date.now()}`,
+          pattern: document.getElementById('dict-pattern').value.trim(),
+          reading: document.getElementById('dict-reading').value.trim(),
+          category: document.getElementById('dict-category').value,
+          matchType: document.getElementById('dict-match-type').value,
+          scope: document.getElementById('dict-scope').value,
+          priority: Number(document.getElementById('dict-priority').value) || 100,
+          enabled: true
+        };
+        if (!entry.pattern || !entry.reading) return;
+        if (editId) {
+          const idx = state.dictionary.findIndex(d => d.id === editId);
+          if (idx >= 0) state.dictionary[idx] = { ...state.dictionary[idx], ...entry };
+          showToast(`「${entry.pattern}」を更新しました`, 'success');
+        } else {
+          state.dictionary.unshift(entry);
+          showToast(`「${entry.pattern} → ${entry.reading}」を辞書に登録しました`, 'success');
+        }
+        safeSave(STORAGE_KEYS.dict, state.dictionary);
+        resetDictForm();
+        renderDictionaryTable();
+        updateDictTestPreview();
+        updatePlayerUI();
+      });
+
+      document.getElementById('btn-dict-cancel-edit').addEventListener('click', resetDictForm);
+      document.getElementById('dict-search').addEventListener('input', renderDictionaryTable);
+      document.getElementById('dict-filter-cat').addEventListener('change', renderDictionaryTable);
+
+      // Dictionary Table Delegation
+      document.getElementById('dict-table-body').addEventListener('click', e => {
+        const speakBtn = e.target.closest('.dict-speak-btn');
+        if (speakBtn) {
+          const item = state.dictionary.find(d => d.id === speakBtn.dataset.dictSpeak);
+          if (item) speakText(item.reading, 'ALL');
+          return;
+        }
+        const editBtn = e.target.closest('.dict-edit-btn');
+        if (editBtn) {
+          const item = state.dictionary.find(d => d.id === editBtn.dataset.dictEdit);
+          if (!item) return;
+          document.getElementById('dict-edit-id').value = item.id;
+          document.getElementById('dict-pattern').value = item.pattern;
+          document.getElementById('dict-reading').value = item.reading;
+          document.getElementById('dict-category').value = item.category;
+          document.getElementById('dict-match-type').value = item.matchType;
+          document.getElementById('dict-scope').value = item.scope;
+          document.getElementById('dict-priority').value = item.priority;
+          document.getElementById('dict-form-title').textContent = '辞書エントリを編集中';
+          document.getElementById('btn-dict-submit').textContent = '変更を保存する';
+          document.getElementById('btn-dict-cancel-edit').classList.remove('hidden');
+          return;
+        }
+        const delBtn = e.target.closest('.dict-del-btn');
+        if (delBtn) {
+          const id = delBtn.dataset.dictDel;
+          state.dictionary = state.dictionary.filter(d => d.id !== id);
+          safeSave(STORAGE_KEYS.dict, state.dictionary);
+          renderDictionaryTable();
+          updateDictTestPreview();
+          updatePlayerUI();
+          showToast('辞書エントリを削除しました', 'info');
+        }
+      });
+
+      document.getElementById('dict-table-body').addEventListener('change', e => {
+        if (!e.target.classList.contains('dict-toggle')) return;
+        const item = state.dictionary.find(d => d.id === e.target.dataset.dictToggle);
+        if (item) {
+          item.enabled = e.target.checked;
+          safeSave(STORAGE_KEYS.dict, state.dictionary);
+          renderDictionaryTable();
+          updateDictTestPreview();
+          updatePlayerUI();
+        }
+      });
+
+      // Import / Export / Reset
+      document.getElementById('btn-export-json').addEventListener('click', exportDictionaryJSON);
+      document.getElementById('btn-export-csv').addEventListener('click', exportDictionaryCSV);
+      document.getElementById('input-import-dict').addEventListener('change', e => {
+        importDictionaryFile(e.target.files[0]);
+        e.target.value = '';
+      });
+      document.getElementById('btn-dict-reset').addEventListener('click', () => {
+        state.dictionary = JSON.parse(JSON.stringify(DEFAULT_DICTIONARY));
+        safeSave(STORAGE_KEYS.dict, state.dictionary);
+        renderDictionaryTable();
+        updateDictTestPreview();
+        updatePlayerUI();
+        showToast('初期の税法読み仮名辞書（49語）を復元しました', 'success');
+      });
+
+      // Library Controls
+      document.getElementById('lib-filter-subject').addEventListener('change', renderLibraryGrid);
+      document.getElementById('lib-filter-status').addEventListener('change', renderLibraryGrid);
+      document.getElementById('btn-auto-select-5').addEventListener('click', () => {
+        const priorityIds = ['kokuzei-1-1', 'kokuzei-3-18', 'houjin-4-1', 'houjin-5-4', 'houjin-5-5'];
+        state.theories.forEach(t => { t.inDailyQueue = priorityIds.includes(t.id); });
+        safeSave(STORAGE_KEYS.theories, state.theories);
+        renderLibraryGrid();
+        updatePlayerUI();
+        showToast('管理シートの要復習・繰越優先5題を自動セットしました', 'success');
+      });
+
+      document.getElementById('library-grid').addEventListener('change', e => {
+        if (!e.target.classList.contains('lib-queue-cb')) return;
+        const t = state.theories.find(x => x.id === e.target.dataset.libQueue);
+        if (t) {
+          t.inDailyQueue = e.target.checked;
+          safeSave(STORAGE_KEYS.theories, state.theories);
+          renderLibraryGrid();
+          updatePlayerUI();
+        }
+      });
+      document.getElementById('library-grid').addEventListener('click', e => {
+        const btn = e.target.closest('.lib-play-btn');
+        if (!btn) return;
+        state.currentTheoryId = btn.dataset.libPlay;
+        state.currentChunkIdx = 0;
+        setTab('player');
+        startPlayback();
+      });
+
+      // Add Theory Modal
+      document.getElementById('btn-open-add-theory').addEventListener('click', () => {
+        document.getElementById('modal-add-theory').classList.remove('hidden');
+        document.getElementById('modal-add-theory').classList.add('flex');
+      });
+      document.getElementById('btn-close-add-modal').addEventListener('click', () => {
+        document.getElementById('modal-add-theory').classList.add('hidden');
+        document.getElementById('modal-add-theory').classList.remove('flex');
+      });
+      document.getElementById('form-add-theory').addEventListener('submit', e => {
+        e.preventDefault();
+        const subject = document.getElementById('new-theory-subject').value;
+        const code = document.getElementById('new-theory-code').value.trim();
+        const unit = document.getElementById('new-theory-unit').value.trim();
+        const status = document.getElementById('new-theory-status').value;
+        const title = document.getElementById('new-theory-title').value.trim();
+        const body = document.getElementById('new-theory-body').value.trim();
+        const blocks = body.split(/\n\s*\n/).filter(Boolean);
+        const chunks = blocks.map((b, i) => {
+          const lines = b.split('\n');
+          return {
+            heading: lines.length > 1 ? lines[0].trim() : `チャンク ${i + 1}`,
+            text: lines.length > 1 ? lines.slice(1).join('').trim() : lines[0].trim(),
+            keywords: []
+          };
+        });
+        const newItem = {
+          id: `custom-${Date.now()}`,
+          subject, code, unit, title, status,
+          priorityTag: status,
+          reviewCount: 0, failCount: 0, lastDate: '', nextDate: '',
+          inDailyQueue: true,
+          chunks
+        };
+        state.theories.unshift(newItem);
+        safeSave(STORAGE_KEYS.theories, state.theories);
+        document.getElementById('form-add-theory').reset();
+        document.getElementById('modal-add-theory').classList.add('hidden');
+        document.getElementById('modal-add-theory').classList.remove('flex');
+        renderLibraryGrid();
+        updatePlayerUI();
+        showToast(`「${subject} ${code} ${title}」を追加しました`, 'success');
+      });
+
+      // Settings Sliders & Checkboxes
+      const updateRate = val => {
+        state.settings.rate = Number(val);
+        syncSettingsUI();
+        safeSave(STORAGE_KEYS.settings, state.settings);
+      };
+      document.getElementById('quick-rate').addEventListener('input', e => updateRate(e.target.value));
+      document.getElementById('setting-rate').addEventListener('input', e => updateRate(e.target.value));
+      document.getElementById('setting-pitch').addEventListener('input', e => {
+        state.settings.pitch = Number(e.target.value);
+        syncSettingsUI();
+        safeSave(STORAGE_KEYS.settings, state.settings);
+      });
+      document.getElementById('setting-pause').addEventListener('input', e => {
+        state.settings.pauseSec = Number(e.target.value);
+        syncSettingsUI();
+        safeSave(STORAGE_KEYS.settings, state.settings);
+      });
+      document.getElementById('setting-voice').addEventListener('change', e => {
+        state.settings.voiceURI = e.target.value;
+        safeSave(STORAGE_KEYS.settings, state.settings);
+      });
+      document.getElementById('setting-read-citations').addEventListener('change', e => {
+        state.settings.readCitations = e.target.checked;
+        safeSave(STORAGE_KEYS.settings, state.settings);
+        updatePlayerUI();
+        updateDictTestPreview();
+      });
+      document.getElementById('setting-read-title').addEventListener('change', e => {
+        state.settings.readTitle = e.target.checked;
+        safeSave(STORAGE_KEYS.settings, state.settings);
+      });
+      document.getElementById('setting-bt-autoplay').addEventListener('change', e => {
+        state.settings.btAutoPlay = e.target.checked;
+        safeSave(STORAGE_KEYS.settings, state.settings);
+      });
+
+      // Bluetooth & Voice Command buttons
+      document.getElementById('btn-bt-status').addEventListener('click', () => setTab('settings'));
+      document.getElementById('btn-header-sync').addEventListener('click', () => {
+        if (state.settings.gasUrl) syncFromSheet(false);
+        else setTab('settings');
+      });
+      document.getElementById('btn-gas-save-sync').addEventListener('click', () => {
+        const val = document.getElementById('setting-gas-url').value.trim();
+        state.settings.gasUrl = val;
+        safeSave(STORAGE_KEYS.settings, state.settings);
+        syncFromSheet(false);
+      });
+      document.getElementById('setting-gas-autosync').addEventListener('change', e => {
+        state.settings.gasAutoSync = e.target.checked;
+        safeSave(STORAGE_KEYS.settings, state.settings);
+      });
+      document.getElementById('btn-gas-push-dict').addEventListener('click', pushDictionaryToSheet);
+      document.getElementById('btn-copy-setup-link').addEventListener('click', () => {
+        const gasUrl = (document.getElementById('setting-gas-url').value || state.settings.gasUrl || '').trim();
+        if (!gasUrl) {
+          showToast('先にGASウェブアプリURLを入力してください', 'warn');
+          return;
+        }
+        const base = window.location.origin && window.location.origin !== 'null'
+          ? (window.location.origin + window.location.pathname)
+          : 'https://gnz120.github.io/riron-player/';
+        const link = `${base}?api=${encodeURIComponent(gasUrl)}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(link).then(() => {
+            showToast('スマホ用ワンタップ設定URLをコピーしました', 'success');
+          }).catch(() => fallbackCopyText(link));
+        } else {
+          fallbackCopyText(link);
+        }
+      });
+      document.getElementById('btn-scan-audio').addEventListener('click', scanAudioDevices);
+      document.getElementById('btn-sim-bt').addEventListener('click', () => setBluetoothState(!state.btConnected));
+      document.getElementById('btn-voice-cmd-header').addEventListener('click', toggleVoiceCommands);
+      document.getElementById('btn-toggle-voice-cmd').addEventListener('click', toggleVoiceCommands);
+      document.querySelectorAll('.vcmd-test-btn').forEach(btn => {
+        btn.addEventListener('click', () => executeVoiceCommand(btn.dataset.vcmd));
+      });
+
+      if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+        navigator.mediaDevices.addEventListener('devicechange', scanAudioDevices);
+      }
+
+      // Mobile WebView Fallback Action Buttons
+      const btnDownloadHtml = document.getElementById('btn-download-self-html');
+      if (btnDownloadHtml) {
+        btnDownloadHtml.addEventListener('click', () => {
+          const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'tax_theory_car_player.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('HTMLファイルを保存しました。ChromeまたはSafariで開いてください', 'success');
+        });
+      }
+
+      const btnCopySpoken = document.getElementById('btn-copy-spoken-text');
+      if (btnCopySpoken) {
+        btnCopySpoken.addEventListener('click', () => {
+          const theory = getCurrentTheory();
+          if (!theory) return;
+          const lines = theory.chunks.map(c => {
+            const raw = `${c.heading}。${c.text}`;
+            return applyPronunciationRules(raw, theory.id).spoken;
+          });
+          const payload = `${theory.subject} 問題${theory.code} ${theory.title}\n\n` + lines.join('\n\n');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(payload).then(() => {
+              showToast('読み変換済みテキストをコピーしました', 'success');
+            }).catch(() => fallbackCopyText(payload));
+          } else {
+            fallbackCopyText(payload);
+          }
+        });
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('読み変換済みテキストをコピーしました', 'success');
+      } catch (e) {
+        showToast('コピーに失敗しました', 'warn');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function resetDictForm() {
+      document.getElementById('dict-edit-id').value = '';
+      document.getElementById('dict-form').reset();
+      document.getElementById('dict-priority').value = '100';
+      document.getElementById('dict-form-title').textContent = '新規読み仮名・オーバーライド登録';
+      document.getElementById('btn-dict-submit').textContent = '辞書に登録する';
+      document.getElementById('btn-dict-cancel-edit').classList.add('hidden');
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      checkUrlApiBootstrap();
+      syncSettingsUI();
+      updateTtsEnvironmentUI();
+      updateSyncUI(state.settings.gasUrl ? (state.settings.lastSyncAt ? `同期済 (${state.settings.lastSyncAt})` : '連携設定済') : '未設定', state.settings.gasUrl ? 'ok' : 'idle');
+      populateVoices();
+      if (isSpeechSynthesisSupported()) {
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+      bindEvents();
+      populateRepeatUnits();
+      updatePlayerUI();
+      updateDictTestPreview();
+      lucide.createIcons();
+      if (state.settings.gasUrl && state.settings.gasAutoSync !== false) {
+        syncFromSheet(true);
+      }
+    });
+  </script>
+</body>
+</html>
