@@ -649,8 +649,68 @@
 
           <div class="space-y-3">
             <div>
-              <label for="setting-voice" class="text-xs text-slate-300 block mb-1">日本語音声エンジン</label>
+              <label for="setting-tts-provider" class="text-xs text-slate-300 block mb-1">読み上げ方式</label>
+              <select id="setting-tts-provider" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-100 font-semibold">
+                <option value="browser">ブラウザ標準（無料・APIキー不要）</option>
+                <option value="gcp">Google Cloud TTS（高音質AI音声・キャッシュ対応）</option>
+              </select>
+            </div>
+
+            <!-- Google Cloud TTS Panel -->
+            <div id="gcp-tts-panel" class="hidden rounded-xl bg-sky-950/30 border border-sky-500/35 p-3.5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-sky-300 flex items-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  Google Cloud TTS 設定
+                </span>
+                <span id="gcp-cache-badge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300">
+                  キャッシュ: 0件
+                </span>
+              </div>
+
+              <div class="space-y-1">
+                <label for="setting-gcp-key" class="text-[11px] text-slate-300 block">
+                  APIキー（端末内のみ保存・GitHub非公開）
+                </label>
+                <div class="flex gap-1.5">
+                  <input id="setting-gcp-key" type="password" placeholder="AIzaSy..." autocomplete="off" class="flex-1 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500" />
+                  <button id="btn-toggle-gcp-key" type="button" class="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs" title="表示切替">
+                    表示
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label for="setting-gcp-voice" class="text-[11px] text-slate-300 block mb-1">AI音声モデル（日本語）</label>
+                <select id="setting-gcp-voice" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-100">
+                  <option value="ja-JP-Neural2-B">Neural2-B（女性・自然・おすすめ / 月100万文字無料）</option>
+                  <option value="ja-JP-Neural2-C">Neural2-C（男性・落ち着いた声 / 月100万文字無料）</option>
+                  <option value="ja-JP-Neural2-D">Neural2-D（男性・明瞭な声 / 月100万文字無料）</option>
+                  <option value="ja-JP-Wavenet-A">WaveNet-A（女性・高コスパ / 月400万文字無料）</option>
+                  <option value="ja-JP-Wavenet-C">WaveNet-C（男性・高コスパ / 月400万文字無料）</option>
+                  <option value="ja-JP-Chirp3-HD-Aoede">Chirp 3: HD Aoede（女性・最新超自然 / 月100万文字無料）</option>
+                  <option value="ja-JP-Chirp3-HD-Charon">Chirp 3: HD Charon（男性・最新超自然 / 月100万文字無料）</option>
+                </select>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                <button id="btn-gcp-test-speak" type="button" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition">
+                  <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                  AI音声を試聴
+                </button>
+                <button id="btn-gcp-clear-cache" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold transition">
+                  キャッシュ削除
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-400 leading-relaxed">
+                一度再生した音声は端末内のIndexedDBに自動保存されます。同じ条文のリピート再生では通信量もAPI無料枠も消費しません。エラー時は自動でブラウザ標準音声に切り替わります。
+              </p>
+            </div>
+
+            <div id="browser-voice-wrap">
+              <label for="setting-voice" class="text-xs text-slate-300 block mb-1">ブラウザ標準 日本語音声エンジン</label>
               <select id="setting-voice" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-200"></select>
+              <p class="text-[11px] text-slate-500 mt-1">※PCはEdge（Nanami/Keita Natural）、AndroidはGoogle日本語が自然です。</p>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
@@ -1260,7 +1320,10 @@
         voiceURI: '',
         gasUrl: '',
         gasAutoSync: true,
-        lastSyncAt: ''
+        lastSyncAt: '',
+        ttsProvider: 'browser',
+        gcpApiKey: '',
+        gcpVoiceName: 'ja-JP-Neural2-B'
       }),
       activeTab: 'player',
       mode: 'continuous', // continuous | shadowing | repeat
@@ -1465,6 +1528,209 @@
       }
     }
 
+    // --- IndexedDB Audio Cache for Google Cloud TTS ---
+    const TTS_CACHE_DB = 'tax_car_tts_cache_v1';
+    const TTS_CACHE_STORE = 'audio';
+    let currentCloudAudio = null;
+    let currentCloudAudioUrl = null;
+    let gcpRequestToken = 0;
+
+    function openTtsCacheDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) {
+          reject(new Error('IndexedDB unavailable'));
+          return;
+        }
+        const req = indexedDB.open(TTS_CACHE_DB, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(TTS_CACHE_STORE)) {
+            db.createObjectStore(TTS_CACHE_STORE, { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function getCachedAudio(key) {
+      try {
+        const db = await openTtsCacheDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(TTS_CACHE_STORE, 'readonly');
+          const req = tx.objectStore(TTS_CACHE_STORE).get(key);
+          req.onsuccess = () => resolve(req.result ? req.result.audioContent : null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function putCachedAudio(key, audioContent) {
+      try {
+        const db = await openTtsCacheDB();
+        await new Promise((resolve) => {
+          const tx = db.transaction(TTS_CACHE_STORE, 'readwrite');
+          tx.objectStore(TTS_CACHE_STORE).put({ key, audioContent, ts: Date.now() });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+        refreshCacheBadge();
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    async function clearTtsCache() {
+      try {
+        const db = await openTtsCacheDB();
+        await new Promise((resolve) => {
+          const tx = db.transaction(TTS_CACHE_STORE, 'readwrite');
+          tx.objectStore(TTS_CACHE_STORE).clear();
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (e) {}
+      refreshCacheBadge();
+      showToast('音声キャッシュを削除しました', 'info');
+    }
+
+    async function refreshCacheBadge() {
+      const badge = document.getElementById('gcp-cache-badge');
+      if (!badge) return;
+      try {
+        const db = await openTtsCacheDB();
+        const count = await new Promise((resolve) => {
+          const tx = db.transaction(TTS_CACHE_STORE, 'readonly');
+          const req = tx.objectStore(TTS_CACHE_STORE).count();
+          req.onsuccess = () => resolve(req.result || 0);
+          req.onerror = () => resolve(0);
+        });
+        badge.textContent = `キャッシュ: ${count}件`;
+      } catch (e) {
+        badge.textContent = 'キャッシュ: 未対応';
+      }
+    }
+
+    function stopCloudAudio() {
+      gcpRequestToken++;
+      if (currentCloudAudio) {
+        try {
+          currentCloudAudio.pause();
+          currentCloudAudio.currentTime = 0;
+          currentCloudAudio.onended = null;
+          currentCloudAudio.onerror = null;
+        } catch (e) {}
+        currentCloudAudio = null;
+      }
+      if (currentCloudAudioUrl) {
+        try { URL.revokeObjectURL(currentCloudAudioUrl); } catch (e) {}
+        currentCloudAudioUrl = null;
+      }
+    }
+
+    function base64ToMp3Blob(b64) {
+      const binary = atob(b64);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+      return new Blob([bytes], { type: 'audio/mp3' });
+    }
+
+    async function speakWithGoogleCloudTTS(spokenText, onEndCallback) {
+      const apiKey = (state.settings.gcpApiKey || '').trim();
+      const voiceName = state.settings.gcpVoiceName || 'ja-JP-Neural2-B';
+      const rate = Math.max(0.25, Math.min(4.0, Number(state.settings.rate) || 1.1));
+      const pitchSemitone = Math.round((Number(state.settings.pitch) - 1.0) * 10 * 10) / 10;
+      const isChirp = voiceName.includes('Chirp3');
+
+      if (!apiKey) {
+        showToast('Google Cloud TTSのAPIキーが未設定のため、標準音声で再生します', 'warn');
+        speakWithBrowserTTS(spokenText, onEndCallback);
+        return;
+      }
+
+      const myToken = ++gcpRequestToken;
+      const cacheKey = `${voiceName}|r${rate.toFixed(1)}|p${isChirp ? 0 : pitchSemitone}|${spokenText}`;
+      let audioBase64 = await getCachedAudio(cacheKey);
+      if (myToken !== gcpRequestToken) return;
+
+      if (!audioBase64) {
+        const audioConfig = {
+          audioEncoding: 'MP3',
+          speakingRate: rate
+        };
+        if (!isChirp) {
+          audioConfig.pitch = pitchSemitone;
+        }
+        try {
+          const endpoint = `https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              input: { text: spokenText },
+              voice: { languageCode: 'ja-JP', name: voiceName },
+              audioConfig
+            })
+          });
+          if (!res.ok) {
+            let errMsg = `HTTP ${res.status}`;
+            try {
+              const errJson = await res.json();
+              if (errJson && errJson.error && errJson.error.message) errMsg = errJson.error.message;
+            } catch (e) {}
+            throw new Error(errMsg);
+          }
+          const json = await res.json();
+          if (!json || !json.audioContent) throw new Error('音声データが空です');
+          audioBase64 = json.audioContent;
+          putCachedAudio(cacheKey, audioBase64);
+        } catch (err) {
+          if (myToken !== gcpRequestToken) return;
+          showToast(`AI音声エラーのため標準音声へ切替: ${err.message}`, 'warn');
+          speakWithBrowserTTS(spokenText, onEndCallback);
+          return;
+        }
+      }
+
+      if (myToken !== gcpRequestToken) return;
+      try {
+        const blob = base64ToMp3Blob(audioBase64);
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        currentCloudAudio = audio;
+        currentCloudAudioUrl = url;
+        audio.onended = () => {
+          if (currentCloudAudio === audio) stopCloudAudio();
+          if (onEndCallback) onEndCallback();
+        };
+        audio.onerror = () => {
+          if (currentCloudAudio === audio) stopCloudAudio();
+          showToast('MP3再生に失敗したため標準音声へ切り替えます', 'warn');
+          speakWithBrowserTTS(spokenText, onEndCallback);
+        };
+        await audio.play();
+      } catch (playErr) {
+        stopCloudAudio();
+        showToast('音声自動再生がブロックされたため標準音声へ切り替えます', 'warn');
+        speakWithBrowserTTS(spokenText, onEndCallback);
+      }
+    }
+
+    function scoreNaturalVoice(v) {
+      const n = (v.name || '').toLowerCase();
+      let score = 0;
+      if (n.includes('natural')) score += 100;
+      if (n.includes('nanami') || n.includes('keita')) score += 80;
+      if (n.includes('online')) score += 60;
+      if (n.includes('google')) score += 50;
+      if (n.includes('siri') || n.includes('o-ren') || n.includes('hattori')) score += 45;
+      if (n.includes('kyoko') || n.includes('otoya')) score += 30;
+      return score;
+    }
+
     function populateVoices() {
       const select = document.getElementById('setting-voice');
       if (!select) return;
@@ -1473,7 +1739,9 @@
         return;
       }
       const voices = window.speechSynthesis.getVoices() || [];
-      availableVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('ja'));
+      availableVoices = voices
+        .filter(v => v.lang && v.lang.toLowerCase().startsWith('ja'))
+        .sort((a, b) => scoreNaturalVoice(b) - scoreNaturalVoice(a));
       select.innerHTML = '';
       if (availableVoices.length === 0) {
         const opt = document.createElement('option');
@@ -1494,14 +1762,11 @@
       }
     }
 
-    function speakText(rawText, theoryId, onEndCallback) {
-      stopFallbackTimer();
-      const { spoken } = applyPronunciationRules(rawText, theoryId);
-
+    function speakWithBrowserTTS(spoken, onEndCallback) {
       if (!isSpeechSynthesisSupported()) {
         updateTtsEnvironmentUI();
         if (!ttsFallbackNotified) {
-          showToast('アプリ内ブラウザのため字幕自動進行モードで再生します（音声はChrome/SafariでHTMLを開くと利用可能）', 'warn');
+          showToast('アプリ内ブラウザのため字幕自動進行モードで再生します（音声はChrome/Safariで開くかAI音声APIをご利用ください）', 'warn');
           ttsFallbackNotified = true;
         }
         runFallbackTeleprompter(spoken, onEndCallback);
@@ -1533,7 +1798,6 @@
           if (errType === 'canceled' || errType === 'interrupted') {
             return;
           }
-          // Runtime TTS error (e.g., restricted WebView): fall back to teleprompter
           const banner = document.getElementById('tts-fallback-banner');
           if (banner) banner.classList.remove('hidden');
           showToast('音声合成を開始できなかったため、字幕自動進行モードに切り替えました', 'warn');
@@ -1544,6 +1808,20 @@
         const banner = document.getElementById('tts-fallback-banner');
         if (banner) banner.classList.remove('hidden');
         runFallbackTeleprompter(spoken, onEndCallback);
+      }
+    }
+
+    function speakText(rawText, theoryId, onEndCallback) {
+      stopFallbackTimer();
+      stopCloudAudio();
+      if (isSpeechSynthesisSupported()) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      const { spoken } = applyPronunciationRules(rawText, theoryId);
+      if (state.settings.ttsProvider === 'gcp') {
+        speakWithGoogleCloudTTS(spoken, onEndCallback);
+      } else {
+        speakWithBrowserTTS(spoken, onEndCallback);
       }
     }
 
@@ -1583,6 +1861,7 @@
     function pausePlayback() {
       clearTimeout(state.pauseTimer);
       stopFallbackTimer();
+      stopCloudAudio();
       activeUtterance = null;
       state.isPlaying = false;
       if (isSpeechSynthesisSupported()) {
@@ -2245,6 +2524,22 @@
       document.getElementById('setting-read-title').checked = !!state.settings.readTitle;
       document.getElementById('setting-bt-autoplay').checked = !!state.settings.btAutoPlay;
       document.getElementById('select-daily-limit').value = String(state.settings.dailyLimit || 5);
+      const provSel = document.getElementById('setting-tts-provider');
+      const gcpPanel = document.getElementById('gcp-tts-panel');
+      const browserWrap = document.getElementById('browser-voice-wrap');
+      const keyInput = document.getElementById('setting-gcp-key');
+      const gcpVoice = document.getElementById('setting-gcp-voice');
+      const provider = state.settings.ttsProvider || 'browser';
+      if (provSel) provSel.value = provider;
+      if (gcpPanel) gcpPanel.classList.toggle('hidden', provider !== 'gcp');
+      if (browserWrap) browserWrap.classList.toggle('hidden', provider === 'gcp');
+      if (keyInput && keyInput.value !== (state.settings.gcpApiKey || '')) {
+        keyInput.value = state.settings.gcpApiKey || '';
+      }
+      if (gcpVoice && state.settings.gcpVoiceName) {
+        gcpVoice.value = state.settings.gcpVoiceName;
+      }
+      refreshCacheBadge();
     }
 
     // =========================================================================
@@ -2851,6 +3146,35 @@
         state.settings.voiceURI = e.target.value;
         safeSave(STORAGE_KEYS.settings, state.settings);
       });
+      document.getElementById('setting-tts-provider').addEventListener('change', e => {
+        state.settings.ttsProvider = e.target.value;
+        safeSave(STORAGE_KEYS.settings, state.settings);
+        syncSettingsUI();
+        showToast(e.target.value === 'gcp' ? 'Google Cloud TTS（高音質AI音声）に切り替えました' : 'ブラウザ標準音声に切り替えました', 'info');
+      });
+      document.getElementById('setting-gcp-key').addEventListener('input', e => {
+        state.settings.gcpApiKey = e.target.value.trim();
+        safeSave(STORAGE_KEYS.settings, state.settings);
+      });
+      document.getElementById('btn-toggle-gcp-key').addEventListener('click', e => {
+        const inp = document.getElementById('setting-gcp-key');
+        const showing = inp.type === 'text';
+        inp.type = showing ? 'password' : 'text';
+        e.currentTarget.textContent = showing ? '表示' : '隠す';
+      });
+      document.getElementById('setting-gcp-voice').addEventListener('change', e => {
+        state.settings.gcpVoiceName = e.target.value;
+        safeSave(STORAGE_KEYS.settings, state.settings);
+      });
+      document.getElementById('btn-gcp-test-speak').addEventListener('click', () => {
+        state.settings.gcpApiKey = document.getElementById('setting-gcp-key').value.trim();
+        state.settings.gcpVoiceName = document.getElementById('setting-gcp-voice').value;
+        safeSave(STORAGE_KEYS.settings, state.settings);
+        speakWithGoogleCloudTTS(
+          applyPronunciationRules('問題1-1、納付委託、交付要求、参加差押え、みなし決済。Google Cloud TTSの高音質AI音声テストです。', 'ALL').spoken
+        );
+      });
+      document.getElementById('btn-gcp-clear-cache').addEventListener('click', clearTtsCache);
       document.getElementById('setting-read-citations').addEventListener('change', e => {
         state.settings.readCitations = e.target.checked;
         safeSave(STORAGE_KEYS.settings, state.settings);
